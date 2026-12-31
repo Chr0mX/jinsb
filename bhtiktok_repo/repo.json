@@ -1,0 +1,29 @@
+{
+ "name": "BHTikTok++",
+ "description": "BHTikTok++ ported to jinsb.",
+ "packages": [
+  {
+   "id": "com.raulsaeed.bhtiktok",
+   "name": "BHTikTok++",
+   "version": "1.0",
+   "author": "raulsaeed, BandarHL (jinsb port)",
+   "description": "No ads, downloads, copy links, region and more. For the TikTok app com.ss.iphone.ugc.Ame.",
+   "section": "Apps",
+   "app": "com.ss.iphone.ugc.Ame",
+   "file": "packages/com.raulsaeed.bhtiktok-1.0.json",
+   "sha256": "7ef8de14c3be38e12fb5e9aa1f213fd96b054bf528aac84074418a09fb8ff1d0"
+  },
+  {
+   "id": "com.raulsaeed.bhtiktok.musically",
+   "name": "BHTikTok++ (musically)",
+   "version": "1.0",
+   "author": "raulsaeed, BandarHL (jinsb port)",
+   "description": "No ads, downloads, copy links, region and more. For the TikTok app com.zhiliaoapp.musically.",
+   "section": "Apps",
+   "app": "com.zhiliaoapp.musically",
+   "file": "packages/com.raulsaeed.bhtiktok.musically-1.0.json",
+   "sha256": "9515646bb68531b6b0e34cfc4ccf324cd07e209f3214c0fa3d6c7cb4ce55837f"
+  }
+ ],
+ "icon": "icon.png"
+}

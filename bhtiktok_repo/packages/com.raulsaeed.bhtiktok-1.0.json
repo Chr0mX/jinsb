@@ -1,0 +1,139 @@
+{
+ "id": "com.raulsaeed.bhtiktok",
+ "name": "BHTikTok++",
+ "version": "1.0",
+ "author": "raulsaeed, BandarHL (jinsb port)",
+ "description": "No ads, downloads, copy links, region and more. For the TikTok app com.ss.iphone.ugc.Ame.",
+ "section": "Apps",
+ "app": "com.ss.iphone.ugc.Ame",
+ "prefs": [
+  {
+   "key": "noads",
+   "title": "No ads in For You",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "download",
+   "title": "Download and copy button",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "hideui",
+   "title": "Show / hide interface button",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "watermark",
+   "title": "No watermark in TikTok's own Save video",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "uploadregion",
+   "title": "Flag of the upload region",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "refresh",
+   "title": "Disable pull to refresh",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "unsensitive",
+   "title": "No sensitive content cover",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "warnings",
+   "title": "No warnings on videos",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "live",
+   "title": "Disable live broadcasts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "recommendations",
+   "title": "Skip recommendation cards",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "uploadhd",
+   "title": "Always upload in HD",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "region",
+   "title": "Change region",
+   "kind": "choice",
+   "default": "Off",
+   "options": [
+    "Off",
+    "Saudi Arabia",
+    "Taiwan",
+    "Hong Kong",
+    "Macao",
+    "Japan",
+    "South Korea",
+    "United Kingdom",
+    "United States",
+    "Australia",
+    "Canada",
+    "Argentina",
+    "Philippines",
+    "Laos",
+    "Malaysia",
+    "Thailand",
+    "Singapore",
+    "Indonesia",
+    "Vietnam",
+    "Anguilla",
+    "Panama",
+    "Germany",
+    "Russia",
+    "France",
+    "Finland",
+    "Italy",
+    "Pakistan",
+    "Denmark",
+    "Norway",
+    "Sudan",
+    "Romania",
+    "United Arab Emirates",
+    "Egypt",
+    "Lebanon",
+    "Mexico",
+    "Brazil",
+    "Turkey",
+    "Kuwait",
+    "Algeria"
+   ]
+  },
+  {
+   "key": "descriptionmethod",
+   "title": "Description method (only if Copy description fails)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Download HD video asks tikwm.com for the file and sends it the video's id."
+  },
+  {
+   "kind": "note",
+   "title": "Changing the region only reaches what TikTok asks on its main thread. Close TikTok and inject again after choosing Off."
+  }
+ ],
+ "script": "// BHTikTok++ for jinsb - runs in the TikTok app (\"app\" in package.json).\n// A port of https://github.com/raulsaeed/BHTikTokPlusPlus (commit 6add794), which builds on BHTikTok by BandarHL.\n// The TikTok classes and selectors come from that commit unless a line says otherwise. Upstream names no TikTok version:\n// a class or method that the installed build lacks is reported in the log, and that feature does nothing.\n// always() works on every thread; hook() only runs when TikTok calls the method on its main thread.\n\nconst enabled = key => !!pref(key);\nconst said = new Set();\nfunction guard(what, fn) {                       // one failing feature does not stop the others; each error is logged once\n  try { return fn(); } catch (e) { const line = what + \": \" + e; if (!said.has(line)) { said.add(line); log(line); } }\n}\n\n// ---------------- methods that only have to say yes, no or nothing ----------------\nconst GROUPS = {\n  refresh: [[\"AWENewFeedTableViewController\", \"disablePullToRefreshGestureRecognizer\", 1]],\n  unsensitive: [[\"AWEMaskInfoModel\", \"showMask\", 0]],\n  warnings: [\n    [\"AWEPlayInteractionWarningElementView\", \"warningImage\", 0],\n    [\"AWEPlayInteractionWarningElementView\", \"warningLabel\", 0]],\n  live: [\n    [\"AWEAwemeModel\", \"live_callInitWithDictyCategoryMethod:\", 0],\n    [\"+AWEAwemeModel\", \"liveStreamURLJSONTransformer\", 0],\n    [\"+AWEAwemeModel\", \"relatedLiveJSONTransformer\", 0],\n    [\"+AWEAwemeModel\", \"rawModelFromLiveRoomModel:\", 0],\n    [\"+AWEAwemeModel\", \"aweLiveRoom_subModelPropertyKey\", 0]],\n  uploadhd: [\n    [\"ACCCreationPublishAction\", \"is_open_hd\", 1],\n    [\"ACCCreationPublishAction\", \"is_have_hd\", 1]],\n};\nconst switches = {};\nfunction applyAlways() {\n  for (const key in GROUPS) {\n    if (switches[key]) for (const turn of switches[key]) turn(enabled(key));\n    else if (enabled(key)) switches[key] = GROUPS[key].map(([c, sel, value]) => always(c, sel, value));\n  }\n}\n\n// ---------------- the For You list: ads and recommendation cards ----------------\n// The ad hook is the one of jinsb's TikTok Lite. isUserRecommendBigCard is the mark upstream skips cards by.\nconst marked = (video, name) => { try { return !!video[name](); } catch (e) { return false; } };\nhook(\"AWEHotListDataController\", \"handleResponseModel:pullType:pullSuccess:\", (self, orig, answer, type, ok) => {\n  guard(\"feed list\", () => {\n    const ads = enabled(\"noads\"), cards = enabled(\"recommendations\");\n    const videos = (ads || cards) && answer ? answer.awemeList() : null;\n    if (!videos) return;\n    const kept = videos.filter(v => !(ads && marked(v, \"isAds\")) && !(cards && marked(v, \"isUserRecommendBigCard\")));\n    if (kept.length && kept.length < videos.length) { answer.setAwemeList_(kept); log((videos.length - kept.length) + \" videos left out\"); }\n  });\n  orig(answer, type, ok);\n});\n\n// ---------------- hooks that are only put in when their setting is first switched on ----------------\nconst installed = {};\nfunction lazy(key, install) { if (enabled(key) && !installed[key]) { installed[key] = true; install(); } }\n\n// A recommendation card that reached the feed anyway is scrolled past.\nfunction hookSkipCards() {\n  hook(\"AWEPlayVideoPlayerController\", \"containerDidFullyDisplayWithReason:\", (self, orig) => {\n    orig();\n    if (enabled(\"recommendations\")) guard(\"skip recommendation\", () => {\n      const feed = cls(\"AWENewFeedTableViewController\"), parent = self.container() && self.container().parentViewController();\n      if (feed && parent && parent.isKindOfClass_(feed) && parent.currentAweme() && parent.currentAweme().isUserRecommendBigCard())\n        parent.scrollToNextVideo();\n    });\n  });\n}\n\n// TikTok's own \"Save video\". The videos saved with this tweak's button do not need it.\nfunction hookWatermark() {\n  hook(\"AWEAwemeACLItem\", \"watermarkType\", () => enabled(\"watermark\") ? 1 : undefined);       // undefined: the original's value\n  hook(\"AWEAwemeACLItem\", \"setWatermarkType:\", (self, orig) => { enabled(\"watermark\") ? orig(1) : orig(); });\n}\n\nfunction hookUploadHD() {\n  for (const sel of [\"setIs_open_hd:\", \"setIs_have_hd:\"])\n    hook(\"ACCCreationPublishAction\", sel, (self, orig) => { enabled(\"uploadhd\") ? orig(true) : orig(); });\n}\n\n// ---------------- region ----------------\n// The table of upstream's Settings/CountryTable.m: name, code, MCC, MNC.\nconst REGIONS = [\n  [\"Saudi Arabia\", \"SA\", \"420\", \"01\"], [\"Taiwan\", \"TW\", \"466\", \"01\"], [\"Hong Kong\", \"HK\", \"454\", \"00\"],\n  [\"Macao\", \"MO\", \"455\", \"00\"], [\"Japan\", \"JP\", \"440\", \"00\"], [\"South Korea\", \"KR\", \"450\", \"05\"],\n  [\"United Kingdom\", \"GB\", \"234\", \"30\"], [\"United States\", \"US\", \"310\", \"00\"], [\"Australia\", \"AU\", \"505\", \"02\"],\n  [\"Canada\", \"CA\", \"302\", \"720\"], [\"Argentina\", \"AR\", \"722\", \"07\"], [\"Philippines\", \"PH\", \"515\", \"02\"],\n  [\"Laos\", \"LA\", \"457\", \"01\"], [\"Malaysia\", \"MY\", \"502\", \"13\"], [\"Thailand\", \"TH\", \"520\", \"18\"],\n  [\"Singapore\", \"SG\", \"525\", \"01\"], [\"Indonesia\", \"ID\", \"510\", \"01\"], [\"Vietnam\", \"VN\", \"452\", \"01\"],\n  [\"Anguilla\", \"AI\", \"365\", \"840\"], [\"Panama\", \"PA\", \"714\", \"04\"], [\"Germany\", \"DE\", \"262\", \"01\"],\n  [\"Russia\", \"RU\", \"250\", \"01\"], [\"France\", \"FR\", \"208\", \"10\"], [\"Finland\", \"FI\", \"244\", \"91\"],\n  [\"Italy\", \"IT\", \"222\", \"10\"], [\"Pakistan\", \"PK\", \"410\", \"01\"], [\"Denmark\", \"DK\", \"238\", \"01\"],\n  [\"Norway\", \"NO\", \"242\", \"01\"], [\"Sudan\", \"SD\", \"634\", \"01\"], [\"Romania\", \"RO\", \"226\", \"01\"],\n  [\"United Arab Emirates\", \"AE\", \"424\", \"02\"], [\"Egypt\", \"EG\", \"602\", \"01\"], [\"Lebanon\", \"LB\", \"415\", \"01\"],\n  [\"Mexico\", \"MX\", \"334\", \"030\"], [\"Brazil\", \"BR\", \"724\", \"06\"], [\"Turkey\", \"TR\", \"286\", \"01\"],\n  [\"Kuwait\", \"KW\", \"419\", \"02\"], [\"Algeria\", \"DZ\", \"603\", \"01\"]\n];\nlet region = null;\nconst low = r => r[1].toLowerCase(), code = r => r[1], name = r => r[0];\nconst REGION_GETTERS = [\n  [\"CTCarrier\", \"mobileCountryCode\", r => r[2]],\n  [\"CTCarrier\", \"mobileNetworkCode\", r => r[3]],\n  [\"CTCarrier\", \"isoCountryCode\", code],\n  [\"TTKStoreRegionService\", \"storeRegion\", low],\n  [\"TTKStoreRegionService\", \"getStoreRegion\", low],\n  [\"+TIKTOKRegionManager\", \"systemRegion\", code],\n  [\"+TIKTOKRegionManager\", \"region\", code],\n  [\"+TIKTOKRegionManager\", \"mccmnc\", r => r[2] + r[3]],\n  [\"+TIKTOKRegionManager\", \"storeRegion\", code],\n  [\"+TIKTOKRegionManager\", \"currentRegionV2\", code],\n  [\"+TIKTOKRegionManager\", \"localRegion\", code],\n  [\"TTKPassportAppStoreRegionModel\", \"storeRegion\", low],\n  [\"TTKPassportAppStoreRegionModel\", \"localizedCountryName\", name],\n  [\"ATSRegionCacheManager\", \"getRegion\", low],\n  [\"ATSRegionCacheManager\", \"storeRegionFromCache\", low],\n  [\"ATSRegionCacheManager\", \"storeRegionFromTTNetNotification:\", low],\n  [\"ATSRegionCacheManager\", \"region\", low],\n  [\"TTKStoreRegionModel\", \"storeRegion\", code],\n  [\"TTInstallIDManager\", \"currentAppRegion\", code],\n  [\"BDInstallGlobalConfig\", \"currentAppRegion\", code],\n];\nconst REGION_SETTERS = [\n  [\"CTCarrier\", \"setIsoCountryCode:\", code],\n  [\"TTKStoreRegionService\", \"setStoreRegion:\", low],\n  [\"TTKPassportAppStoreRegionModel\", \"setStoreRegion:\", low],\n  [\"TTKPassportAppStoreRegionModel\", \"setLocalizedCountryName:\", name],\n  [\"ATSRegionCacheManager\", \"setRegion:\", low],\n  [\"TTKStoreRegionModel\", \"setStoreRegion:\", code],\n  [\"TTInstallIDManager\", \"setCurrentAppRegion:\", code],\n  [\"BDInstallGlobalConfig\", \"setCurrentAppRegion:\", code],\n];\nlet regionHooked = false;\nfunction applyRegion() {\n  region = REGIONS.find(r => r[0] === pref(\"region\")) || null;\n  if (!region || regionHooked) return;\n  regionHooked = true;\n  for (const [c, sel, value] of REGION_GETTERS) hook(c, sel, () => region ? value(region) : undefined);\n  for (const [c, sel, value] of REGION_SETTERS) hook(c, sel, (self, orig) => { region ? orig(value(region)) : orig(); });\n}\n\n// ---------------- buttons on a video ----------------\nconst TAG = { menu: 771001, eye: 771002, panel: 771003, flag: 771004, toast: 771005, action: 771010 };\nconst white = () => cls(\"UIColor\").whiteColor();\nconst shade = () => cls(\"UIColor\").blackColor().colorWithAlphaComponent_(0.65);\nconst icon = symbol => cls(\"UIImage\").systemImageNamed_(symbol);\n\n// A script cannot make a class, so a button is its own target: its action is accessibilityActivate, which nothing else\n// sends without VoiceOver, and the hook below answers it for this tweak's tags.\nfunction newButton(tag) {\n  const button = cls(\"UIButton\").buttonWithType_(1);\n  button.setTag_(tag);\n  button.setTintColor_(white());\n  button.addTarget_action_forControlEvents_(button, \"accessibilityActivate\", 64);       // touch up inside\n  return button;\n}\nfunction pin(view, cell, top, width, height) {\n  view.setTranslatesAutoresizingMaskIntoConstraints_(false);\n  cell.addSubview_(view);\n  const safe = cell.safeAreaLayoutGuide();\n  cls(\"NSLayoutConstraint\").activateConstraints_([\n    view.topAnchor().constraintEqualToAnchor_constant_(safe.topAnchor(), top),\n    view.trailingAnchor().constraintEqualToAnchor_constant_(safe.trailingAnchor(), -10),\n    view.widthAnchor().constraintEqualToConstant_(width),\n    view.heightAnchor().constraintEqualToConstant_(height)]);\n}\nfunction label(tag, frame) {\n  const l = cls(\"UILabel\").alloc().initWithFrame_(frame);\n  l.setTag_(tag);\n  l.setTextColor_(white());\n  l.setFont_(cls(\"UIFont\").boldSystemFontOfSize_(13));\n  return l;\n}\nfunction toast(cell, text, seconds) {\n  guard(\"message\", () => {\n    let l = cell.viewWithTag_(TAG.toast);\n    if (!l) {\n      l = label(TAG.toast, [0, 0, 260, 34]);\n      l.setTextAlignment_(1);\n      l.setBackgroundColor_(shade());\n      const b = cell.bounds();\n      l.setFrame_([(b[2] - 260) / 2, b[3] * 0.62, 260, 34]);\n      cell.addSubview_(l);\n    }\n    l.setText_(text);\n    if (seconds) after(seconds, () => guard(\"message\", () => { if (l.text() === text) l.removeFromSuperview(); }));\n  });\n}\n\nfunction setElements(cell, hidden) {\n  cell.viewController().interactionController().hideAllElements_exceptArray_(hidden, null);\n  const eye = cell.viewWithTag_(TAG.eye);\n  eye.setAccessibilityValue_(hidden ? \"hidden\" : \"shown\");\n  eye.setImage_forState_(icon(hidden ? \"eye\" : \"eye.slash\"), 0);\n}\nfunction closePanel(cell) { const panel = cell.viewWithTag_(TAG.panel); if (panel) panel.removeFromSuperview(); return !!panel; }\n\nfunction decorate(cell) {\n  closePanel(cell);\n  let menu = cell.viewWithTag_(TAG.menu), eye = cell.viewWithTag_(TAG.eye);\n  if (enabled(\"download\")) {\n    if (!menu) { menu = newButton(TAG.menu); menu.setImage_forState_(icon(\"arrow.down\"), 0); pin(menu, cell, 90, 30, 30); }\n    menu.setHidden_(false);\n    cell.bringSubviewToFront_(menu);\n  } else if (menu) menu.setHidden_(true);\n  if (eye && eye.accessibilityValue() === \"hidden\") guard(\"show the interface\", () => setElements(cell, false));   // a reused cell\n  if (enabled(\"hideui\")) {\n    if (!eye) { eye = newButton(TAG.eye); eye.setImage_forState_(icon(\"eye.slash\"), 0); pin(eye, cell, 50, 30, 30); }\n    eye.setHidden_(false);\n    cell.bringSubviewToFront_(eye);\n  } else if (eye) eye.setHidden_(true);\n}\n\nconst cells = [];                                // the last few cells seen, for a change of the settings\nfunction remember(cell) { cells.push(cell); if (cells.length > 8) cells.shift(); }\n\nfor (const c of [\"AWEFeedViewTemplateCell\", \"AWEAwemeDetailTableViewCell\"])\n  for (const sel of [\"configWithModel:\", \"configureWithModel:\"])\n    hook(c, sel, (self, orig) => { orig(); guard(\"buttons\", () => { remember(self); decorate(self); }); });\n\n// ---------------- download ----------------\n// NSData reads the address on a background queue of TikTok (NSInvocationOperation needs no block), a timer waits for it,\n// and the share sheet then offers \"Save Video\" / \"Save Image\" / \"Save to Files\".\nlet queue = null, busy = false;\n\nfunction urlOf(urlModel) {                       // upstream's choice: the last mp4 / jpeg / mp3 address, else the first one\n  const list = urlModel ? urlModel.originURLList() || [] : [];\n  return list.filter(u => /video_mp4|\\.jpeg|\\.mp3/.test(u)).pop() || list[0] || null;\n}\nfunction extensionOf(url, otherwise) { const m = String(url).match(/\\.(jpe?g|png|heic|webp|mp3|m4a)(\\?|$)/i); return m ? m[1].toLowerCase() : otherwise; }\nconst files = () => cls(\"NSFileManager\").defaultManager();\nconst temporary = () => String(files().temporaryDirectory().path());\n\n// data -> a file that iOS can really play or show, else null. `extensions` are tried in turn (mp3 / m4a).\nfunction keep(data, stem, extensions, kind) {\n  if (!data) return null;\n  for (const ext of extensions) {\n    const path = temporary() + \"/\" + stem + \".\" + ext;\n    if (!files().createFileAtPath_contents_attributes_(path, data, null)) continue;\n    const url = cls(\"NSURL\").fileURLWithPath_(path);\n    const good = kind === \"image\" ? cls(\"UIImage\").imageWithContentsOfFile_(path) : cls(\"AVURLAsset\").URLAssetWithURL_options_(url, null).isPlayable();\n    if (good) return url;\n    files().removeItemAtPath_error_(path, null);\n  }\n  return null;\n}\nfunction share(cell, urls) {\n  const app = cls(\"UIApplication\").sharedApplication();\n  let top = app.keyWindow().rootViewController();\n  for (let next; (next = top.presentedViewController()); ) top = next;\n  const sheet = cls(\"UIActivityViewController\").alloc().initWithActivityItems_applicationActivities_(urls, null);\n  const popover = sheet.popoverPresentationController();                       // iPad\n  if (popover) { const b = cell.bounds(); popover.setSourceView_(cell); popover.setSourceRect_([b[2] / 2, b[3] / 2, 1, 1]); }\n  top.presentViewController_animated_completion_(sheet, true, null);\n}\n// items: [{ url, extensions, kind }]\nfunction download(cell, items) {\n  if (busy) return toast(cell, \"Still downloading\", 2);\n  if (!items.length || items.some(i => !i.url)) return toast(cell, \"No address for this file\", 3);\n  if (!queue) queue = cls(\"NSOperationQueue\").alloc().init();\n  const operations = items.map(item => {\n    const op = cls(\"NSInvocationOperation\").alloc().initWithTarget_selector_object_(cls(\"NSData\"), \"dataWithContentsOfURL:\", cls(\"NSURL\").URLWithString_(item.url));\n    queue.addOperation_(op);\n    return op;\n  });\n  busy = true;\n  toast(cell, \"Downloading…\");\n  const started = Date.now(), stem = \"bhtt_\" + started;\n  const wait = () => {\n    try {\n      if (!operations.every(op => op.isFinished())) {\n        if (Date.now() - started > 180000) throw new Error(\"no answer in 3 minutes\");\n        return after(0.5, wait);\n      }\n      const saved = operations.map((op, i) => keep(op.result(), stem + \"_\" + i, items[i].extensions, items[i].kind)).filter(url => url);\n      busy = false;\n      if (!saved.length) return toast(cell, \"Download failed\", 3);\n      toast(cell, saved.length < items.length ? (items.length - saved.length) + \" file(s) failed\" : \"Downloaded\", 2);\n      share(cell, saved);\n    } catch (e) { busy = false; log(\"download: \" + e); toast(cell, \"Download failed\", 3); }\n  };\n  after(0.5, wait);\n}\n\n// ---------------- what the panel does ----------------\nconst video = model => [{ url: urlOf(model.video().playURL()), extensions: [\"mp4\"], kind: \"video\" }];\n// The HD file comes from tikwm.com, a third party that is given the id of the video (as upstream does).\nconst videoHD = model => [{ url: \"https://tikwm.com/video/media/hdplay/\" + model.itemID() + \".mp4\", extensions: [\"mp4\"], kind: \"video\" }];\nconst musicURL = model => model.music() ? urlOf(model.music().playURL()) : null;\nfunction music(model) {                          // upstream saved the video's address as \"mp3\"; this is the music's own address\n  const url = musicURL(model), first = extensionOf(url, \"mp3\");\n  return [{ url, extensions: [first, first === \"mp3\" ? \"m4a\" : \"mp3\"], kind: \"audio\" }];\n}\nconst photo = p => { const url = urlOf(p.originPhotoURL()); return { url, extensions: [extensionOf(url, \"jpg\")], kind: \"image\" }; };\nconst photosOf = model => guard(\"photo album\", () => { const album = model.photoAlbum(); return album && album.photos(); }) || [];     // none: a video\nfunction photoOnScreen(cell) {\n  const vc = cell.viewController();\n  if (!String(vc._ivarDescription()).includes(\"_photoAlbumController\")) return -1;       // valueForKey: would end the app\n  const index = vc.valueForKey_(\"_photoAlbumController\").currentIndexPath();\n  return index ? index.row() : -1;\n}\n\n// Upstream copied music_songName (the name of the song) as the description. The two names tried here are NOT from\n// upstream and not confirmed: when neither answers, the log lists the model's methods with \"desc\" in them, and one of\n// those goes into the setting \"Description method\".\nfunction descriptionOf(model) {\n  for (const getter of [String(pref(\"descriptionmethod\") || \"\").trim(), \"descriptionString\", \"desc\"]) {\n    if (!getter || !model.respondsToSelector_(getter)) continue;\n    const text = model[getter]();\n    if (typeof text === \"string\" && text) return text;\n  }\n  log(\"no description found. Methods with 'desc': \" + String(model._shortMethodDescription()).split(\"\\n\").filter(l => /desc/i.test(l)).join(\" | \"));\n  return null;\n}\nfunction copy(cell, text, what) {\n  if (!text) return toast(cell, \"No \" + what + \" to copy\", 3);\n  cls(\"UIPasteboard\").generalPasteboard().setString_(text);\n  toast(cell, \"Copied: \" + what, 2);\n}\n\nconst ACTIONS = [\n  { title: \"Save video\", on: \"video\", run: (cell, m) => download(cell, video(m)) },\n  { title: \"Save HD video\", on: \"video\", run: (cell, m) => download(cell, videoHD(m)) },\n  { title: \"Save this photo\", on: \"photos\", run: (cell, m) => {\n      const i = photoOnScreen(cell), all = photosOf(m);\n      if (i < 0 || i >= all.length) return toast(cell, \"Current photo unknown: use Save all\", 3);\n      download(cell, [photo(all[i])]);\n    } },\n  { title: \"Save all photos\", on: \"photos\", run: (cell, m) => download(cell, photosOf(m).map(photo)) },\n  { title: \"Save music\", run: (cell, m) => download(cell, music(m)) },\n  { title: \"Copy video link\", on: \"video\", run: (cell, m) => copy(cell, urlOf(m.video().playURL()), \"video link\") },\n  { title: \"Copy music link\", run: (cell, m) => copy(cell, musicURL(m), \"music link\") },\n  { title: \"Copy description\", run: (cell, m) => copy(cell, descriptionOf(m), \"description\") },\n];\n\nfunction openPanel(cell) {\n  if (closePanel(cell)) return;                  // a second tap closes it\n  const model = cell.viewController().model();\n  const kind = photosOf(model).length ? \"photos\" : \"video\";\n  const shown = ACTIONS.map((action, i) => [action, i]).filter(([action]) => !action.on || action.on === kind);\n  const panel = cls(\"UIView\").alloc().initWithFrame_([0, 0, 170, shown.length * 34]);\n  panel.setTag_(TAG.panel);\n  shown.forEach(([action, i], row) => {\n    const button = newButton(TAG.action + i);\n    button.setTitle_forState_(action.title, 0);\n    button.setBackgroundColor_(shade());\n    button.setFrame_([0, row * 34, 170, 30]);\n    panel.addSubview_(button);\n  });\n  pin(panel, cell, 130, 170, shown.length * 34);\n}\n\nhook(\"UIButton\", \"accessibilityActivate\", self => {\n  const tag = self.tag();\n  if (tag !== TAG.menu && tag !== TAG.eye && !(tag >= TAG.action && tag < TAG.action + ACTIONS.length)) return;      // not ours: the original\n  guard(\"button \" + tag, () => {\n    if (tag === TAG.menu) return openPanel(self.superview());\n    if (tag === TAG.eye) return setElements(self.superview(), self.accessibilityValue() !== \"hidden\");\n    const cell = self.superview().superview(), model = cell.viewController().model();\n    closePanel(cell);\n    ACTIONS[tag - TAG.action].run(cell, model);\n  });\n  return true;\n});\n\n// ---------------- upload region: a flag before the author's name ----------------\nconst flagOf = country => String.fromCodePoint(...[...country.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));\nfunction hookFlag() {\n  hook(\"AWEPlayInteractionAuthorView\", \"layoutSubviews\", (self, orig) => {\n    orig();\n    guard(\"upload region\", () => {\n      let l = self.viewWithTag_(TAG.flag);\n      const controller = enabled(\"uploadregion\") ? self.yy_viewController() : null, model = controller && controller.model();\n      const country = String((model && model.region()) || \"\");\n      if (!/^[A-Za-z]{2}$/.test(country)) { if (l) l.removeFromSuperview(); return; }\n      const stack = cls(\"UIStackView\");\n      for (const part of self.subviews()) {\n        if (!part.isKindOfClass_(stack)) continue;\n        const f = part.frame();\n        if (f[0] !== 39.5) part.setFrame_([39.5, f[1], f[2], f[3]]);\n      }\n      if (!l) { l = label(TAG.flag, [0, 2, 39.5, 20.5]); self.addSubview_(l); }\n      const text = flagOf(country) + \" •\";\n      if (l.text() !== text) { l.setText_(text); l.sizeToFit(); }      // only on a change: this method runs often\n    });\n  });\n}\n\n// ---------------- start, settings, switch ----------------\nfunction apply() {\n  applyAlways();\n  applyRegion();\n  lazy(\"recommendations\", hookSkipCards);\n  lazy(\"watermark\", hookWatermark);\n  lazy(\"uploadhd\", hookUploadHD);\n  lazy(\"uploadregion\", hookFlag);\n}\napply();\nonPrefs(() => { apply(); for (const cell of cells) guard(\"buttons\", () => decorate(cell)); });\nonSwitch(state => {\n  busy = false;\n  for (const cell of cells) guard(\"buttons\", () => {\n    if (state) return decorate(cell);\n    closePanel(cell);\n    const eye = cell.viewWithTag_(TAG.eye), menu = cell.viewWithTag_(TAG.menu);\n    if (eye && eye.accessibilityValue() === \"hidden\") setElements(cell, false);\n    for (const button of [eye, menu]) if (button) button.setHidden_(true);\n  });\n});\n\n// Downloads of an earlier run, and the video that was on screen before the tweak came in.\nguard(\"old downloads\", () => {\n  const names = files().contentsOfDirectoryAtPath_error_(temporary(), null) || [];\n  for (const file of names) if (String(file).startsWith(\"bhtt_\")) files().removeItemAtPath_error_(temporary() + \"/\" + file, null);\n});\nguard(\"buttons at start\", () => {\n  const kinds = [\"AWEFeedViewTemplateCell\", \"AWEAwemeDetailTableViewCell\"].map(c => cls(c)).filter(c => c);\n  if (!kinds.length) return log(\"no video cell class found: the buttons will not appear on this build\");\n  for (const cell of views(\"UITableViewCell\")) if (kinds.some(k => cell.isKindOfClass_(k))) { remember(cell); decorate(cell); }\n});\nlog(\"BHTikTok++ on iOS \" + device.system + \" ready\");\n"
+}

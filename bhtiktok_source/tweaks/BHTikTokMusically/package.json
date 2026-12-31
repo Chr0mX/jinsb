@@ -1,0 +1,138 @@
+{
+  "id": "com.raulsaeed.bhtiktok.musically",
+  "name": "BHTikTok++ (musically)",
+  "version": "1.0",
+  "author": "raulsaeed, BandarHL (jinsb port)",
+  "section": "Apps",
+  "app": "com.zhiliaoapp.musically",
+  "description": "No ads, downloads, copy links, region and more. For the TikTok app com.zhiliaoapp.musically.",
+  "prefs": [
+    {
+      "key": "noads",
+      "title": "No ads in For You",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "download",
+      "title": "Download and copy button",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "hideui",
+      "title": "Show / hide interface button",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "watermark",
+      "title": "No watermark in TikTok's own Save video",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "uploadregion",
+      "title": "Flag of the upload region",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "refresh",
+      "title": "Disable pull to refresh",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "unsensitive",
+      "title": "No sensitive content cover",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "warnings",
+      "title": "No warnings on videos",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "live",
+      "title": "Disable live broadcasts",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "recommendations",
+      "title": "Skip recommendation cards",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "uploadhd",
+      "title": "Always upload in HD",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "region",
+      "title": "Change region",
+      "kind": "choice",
+      "default": "Off",
+      "options": [
+        "Off",
+        "Saudi Arabia",
+        "Taiwan",
+        "Hong Kong",
+        "Macao",
+        "Japan",
+        "South Korea",
+        "United Kingdom",
+        "United States",
+        "Australia",
+        "Canada",
+        "Argentina",
+        "Philippines",
+        "Laos",
+        "Malaysia",
+        "Thailand",
+        "Singapore",
+        "Indonesia",
+        "Vietnam",
+        "Anguilla",
+        "Panama",
+        "Germany",
+        "Russia",
+        "France",
+        "Finland",
+        "Italy",
+        "Pakistan",
+        "Denmark",
+        "Norway",
+        "Sudan",
+        "Romania",
+        "United Arab Emirates",
+        "Egypt",
+        "Lebanon",
+        "Mexico",
+        "Brazil",
+        "Turkey",
+        "Kuwait",
+        "Algeria"
+      ]
+    },
+    {
+      "key": "descriptionmethod",
+      "title": "Description method (only if Copy description fails)",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "kind": "note",
+      "title": "Download HD video asks tikwm.com for the file and sends it the video's id."
+    },
+    {
+      "kind": "note",
+      "title": "Changing the region only reaches what TikTok asks on its main thread. Close TikTok and inject again after choosing Off."
+    }
+  ]
+}
