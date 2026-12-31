@@ -1,18 +1,41 @@
-# NeoFreeBird for jinsb
+# jinsb ports
+
+Two tweaks ported to jinsb scripts, in one source.
+
+In jinsb, add this address in the Sources tab, install the tweak, then choose the app in the Apps tab and tap Inject:
+
+    https://raw.githubusercontent.com/Chr0mX/jinsb/main/ports_repo/repo.json
+
+| tweak | app |
+|---|---|
+| BHTikTok++ | `com.ss.iphone.ugc.Ame` |
+| BHTikTok++ (musically) | `com.zhiliaoapp.musically` |
+| NeoFreeBird (turn X Lite off) | `com.atebits.Tweetie2` |
+
+After a change, raise "version" in the `package.json` of the tweak (both TikTok ones share one script) and rebuild:
+
+    tools/make_source.py ports_source -o ports_repo
+
+## BHTikTok++
+
+A port of [BHTikTok++](https://github.com/raulsaeed/BHTikTokPlusPlus) (commit 6add794) as a jinsb source.
+
+### Limits
+
+- Not tried on a device. The TikTok classes and methods are upstream's; upstream names no TikTok version. What a build
+  does not have is written to jinsb's log.
+- Changing the region, "no watermark" for TikTok's own Save video and "always upload in HD" setters are hooks, and a
+  script's hook only runs on the app's main thread. TikTok asking on another thread gets the real value.
+- Upload region, watermark, upload in HD, skipping cards and region stay hooked until TikTok is closed; with the setting
+  off the call is passed on.
+- The two method names tried for "Copy description" are guesses, not from upstream.
+
+## NeoFreeBird
 
 A port of [NeoFreeBird](https://github.com/NeoFreeBird/app) (commit 04a0c26) as a jinsb source, for X
-(`com.atebits.Tweetie2`). GPL-3.0, like the original (see `LICENSE`).
+(`com.atebits.Tweetie2`). GPL-3.0, like the original (see `tweaks/NeoFreeBird/LICENSE`).
 
-In jinsb, add this address in the Sources tab, install NeoFreeBird, then choose X in the Apps tab and tap Inject.
-Turn X Lite off: both filter the timeline.
-
-    https://raw.githubusercontent.com/Chr0mX/jinsb/claude/funny-bohr-enahqu/neofreebird_repo/repo.json
-
-After a change, raise "version" in `package.json` and rebuild:
-
-    tools/make_source.py neofreebird_source -o neofreebird_repo
-
-## Different from the original
+### Different from the original
 
 - Download: long-press a post's Share button. All its videos and GIFs are saved in the highest mp4 quality and the
   share sheet opens. There is no quality menu, no audio only, no GIF conversion, no HLS (the original uses FFmpeg).
@@ -20,7 +43,7 @@ After a change, raise "version" in `package.json` and rebuild:
 - "Premium features inside the app" is a setting here (always on in the original), off by default.
 - Settings are those of the jinsb package; the NeoFreeBird settings screen is not there.
 
-## Not ported
+### Not ported
 
 A script cannot pass a block, create a class, call a C function or act before the app has launched, so these are
 missing: app lock, themes and accent colours, Dim theme, fonts, tab bar editor and labels, app icons, Twitter names,
@@ -31,7 +54,7 @@ for you" and conversation order repairs, and ads inside the full screen video fe
 
 The age verification bypass is left out on purpose.
 
-## Limits
+### Limits
 
 - Not tried on a device. The X classes, methods and feature switches are the original's; what your X lacks is written
   to jinsb's log.
