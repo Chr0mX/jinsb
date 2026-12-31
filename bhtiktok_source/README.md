@@ -5,7 +5,7 @@ A port of [BHTikTok++](https://github.com/raulsaeed/BHTikTokPlusPlus) (commit 6a
 In jinsb, add this address in the Sources tab, install the package for your TikTok's bundle id, then choose TikTok
 in the Apps tab and tap Inject:
 
-    https://raw.githubusercontent.com/Chr0mX/jinsb/claude/funny-bohr-enahqu/bhtiktok_repo/repo.json
+    https://raw.githubusercontent.com/Chr0mX/jinsb/main/bhtiktok_repo/repo.json
 
 After a change, raise "version" in both `package.json` files and rebuild:
 
