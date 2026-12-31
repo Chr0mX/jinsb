@@ -1,6 +1,6 @@
 # jinsb ports
 
-Two tweaks ported to jinsb scripts, in one source.
+Tweaks ported to jinsb scripts, in one source.
 
 In jinsb, add this address in the Sources tab, install the tweak, then choose the app in the Apps tab and tap Inject:
 
@@ -11,8 +11,9 @@ In jinsb, add this address in the Sources tab, install the tweak, then choose th
 | BHTikTok++ | `com.ss.iphone.ugc.Ame` |
 | BHTikTok++ (musically) | `com.zhiliaoapp.musically` |
 | NeoFreeBird (turn X Lite off) | `com.atebits.Tweetie2` |
+| X Essentials: just no ads, no sponsored posts, video download, no sensitive warnings (use it or NeoFreeBird, not both) | `com.atebits.Tweetie2` |
 
-After a change, raise "version" in the `package.json` of the tweak (both TikTok ones share one script) and rebuild:
+After a change, raise "version" in the `package.json` of the tweak (both TikTok ones share one script; X Essentials has its own) and rebuild:
 
     tools/make_source.py ports_source -o ports_repo
 
@@ -61,3 +62,11 @@ The age verification bypass is left out on purpose.
 - A script's hook only runs on the app's main thread: where X asks on another thread, it gets its own answer.
 - Feature switch overrides hook something X reads very often; expect slower scrolling with them on.
 - Hooks stay until X is closed; with their setting off the call is passed on.
+
+## X Essentials
+
+A small cut of the NeoFreeBird port above, GPL-3.0 (see `tweaks/XEssentials/LICENSE`): "No ads" removes Google ads and
+tells X not to ask for promoted content; "No sponsored" removes promoted posts, trends and events from every timeline;
+download and the sensitive media warnings work as in NeoFreeBird. "Also switch off X's ad features" is NeoFreeBird's
+feature switch override for the `ssp_ads_*` switches only, off by default because it can slow scrolling. The ads
+inside the full screen video feed are not covered. Not tried on a device.

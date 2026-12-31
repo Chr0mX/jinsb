@@ -1,0 +1,45 @@
+{
+  "id": "com.jinsb.xessentials",
+  "name": "X Essentials",
+  "version": "1.0",
+  "author": "jinsb ports, after NeoFreeBird (GPL-3.0)",
+  "section": "Apps",
+  "app": "com.atebits.Tweetie2",
+  "description": "For X: no ads, no sponsored posts, video download, no sensitive media warnings.",
+  "prefs": [
+    {
+      "key": "noads",
+      "title": "No ads",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "sponsored",
+      "title": "No sponsored posts, trends and events",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "download",
+      "title": "Long-press Share to download video",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "sensitive",
+      "title": "No sensitive media warnings",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "adfeatures",
+      "title": "Also switch off X's ad features (can slow scrolling)",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Use this or NeoFreeBird, not both, and turn X Lite off: all three filter the same timelines."
+    }
+  ]
+}
