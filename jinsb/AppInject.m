@@ -83,9 +83,7 @@ static NSString *enter(NSString *bundle) {
         rl_log(@"[APPS] starting %@ in the background", a.name); open_app(bundle, YES);
         for (int i = 0; i < 40 && !pid_of(bundle); i++) usleep(250000);
         if (!pid_of(bundle)) return T(@"The app could not be started. Open it once, come back and try again.");
-        sleep(10);           // a pid appears before exec() into the app's own binary finishes; a big app (X, TikTok) can
-                              // still be mid-launch 4 s later, so the proc-name search below finds nothing and the stopped
-                              // process then sits idle long enough for the system to kill it
+        sleep(4);
     }
     int e64 = is_arm64e([a.path stringByAppendingPathComponent:a.executable]);
     rl_log(@"[APPS] entering %@ (%@, pid %d, %s)", a.name, bundle, pid_of(bundle), e64 ? "arm64e" : "arm64");
