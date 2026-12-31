@@ -1,0 +1,411 @@
+{
+  "id": "com.neofreebird.app",
+  "name": "NeoFreeBird",
+  "version": "1.0",
+  "author": "NeoFreeBird, BandarHL (jinsb port)",
+  "section": "Apps",
+  "app": "com.atebits.Tweetie2",
+  "description": "NeoFreeBird for X: no ads, video download, timeline filters, confirmations, link cleaning and more. Turn X Lite off when you use it.",
+  "prefs": [
+    {
+      "kind": "note",
+      "title": "Timelines"
+    },
+    {
+      "key": "noads",
+      "title": "No ads",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "premiumoffer",
+      "title": "No premium offers",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "whotofollow",
+      "title": "No Who to follow",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "prompts",
+      "title": "No prompts or new-posts pill",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "trendvideos",
+      "title": "No video carousel in Explore",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "verified",
+      "title": "Hide verified accounts you don't follow",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "blockedrt",
+      "title": "Hide reposts of accounts that blocked you",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "retweets",
+      "title": "Hide reposts",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "quotes",
+      "title": "Hide quotes",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "ai",
+      "title": "Hide AI-labelled posts",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "paid",
+      "title": "Hide paid partnerships",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "spaces",
+      "title": "Hide the Spaces bar",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "customtimelines",
+      "title": "Hide custom timelines",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "tweetbutton",
+      "title": "Hide the post button",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Posts and media"
+    },
+    {
+      "key": "download",
+      "title": "Long-press Share to download video",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "viewcount",
+      "title": "Hide view counts",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "bookmark",
+      "title": "Hide the bookmark button",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "downvote",
+      "title": "Hide the downvote button",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "sensitive",
+      "title": "No sensitive media warnings",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "quality",
+      "title": "Load images and video in high quality",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "uploadhd",
+      "title": "Upload videos in full HD",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "fullframe",
+      "title": "Show images full frame",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "hidemedia",
+      "title": "Hide media previews",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "madeonx",
+      "title": "Hide edited-on-X labels",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "polls",
+      "title": "Show poll results before voting",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "undo",
+      "title": "Undo post (seconds)",
+      "kind": "choice",
+      "default": "Off",
+      "options": [
+        "Off",
+        "5",
+        "10",
+        "20",
+        "30",
+        "60"
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Confirm: the same tap has to come twice within 3 seconds"
+    },
+    {
+      "key": "tweetconfirm",
+      "title": "Confirm replies from the reply bar",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "likeconfirm",
+      "title": "Confirm likes",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "followconfirm",
+      "title": "Confirm follows",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Profiles"
+    },
+    {
+      "key": "blueverified",
+      "title": "Hide blue checkmarks",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "squareavatars",
+      "title": "Square avatars",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "unrounded",
+      "title": "Full follower and post counts",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "followbutton",
+      "title": "Follow button instead of Subscribe",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "hidefollow",
+      "title": "Hide Follow on posts",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "hidemessage",
+      "title": "Hide Message on posts",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "fastblock",
+      "title": "Block and mute without asking",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Search, links and video player"
+    },
+    {
+      "key": "nohistory",
+      "title": "No search history",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "trends",
+      "title": "Hide trends in Explore",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "blocktracking",
+      "title": "Block link tracking",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "striptracking",
+      "title": "Remove tracking from shared links",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "sharedomain",
+      "title": "Domain of shared links (empty: unchanged)",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "safari",
+      "title": "Open links in Safari",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "immersivescroll",
+      "title": "No swiping to the next video",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "doubletap",
+      "title": "No double tap to like in the video player",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "docking",
+      "title": "No video docking",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Other"
+    },
+    {
+      "key": "focus",
+      "title": "Stay where you were after coming back",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "scrollbar",
+      "title": "Show the scroll indicator",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "typing",
+      "title": "Hide the typing indicator",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "screencapture",
+      "title": "Hide screen recording from the app",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "premium",
+      "title": "Premium features inside the app",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Feature switches"
+    },
+    {
+      "key": "switches",
+      "title": "Feature switch overrides (can slow scrolling)",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "The settings below only work with feature switch overrides on."
+    },
+    {
+      "key": "grokanalyze",
+      "title": "No Grok analyze buttons",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "grokcreate",
+      "title": "No Grok creation buttons",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "upsells",
+      "title": "No premium upsells or Boost buttons",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "autotranslate",
+      "title": "No automatic translation",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "captions",
+      "title": "No video captions",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "articles",
+      "title": "No Articles tab on profiles",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "highlights",
+      "title": "No Highlights tab on profiles",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "replycontext",
+      "title": "Keep the context above replies",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "carousel",
+      "title": "No media carousel",
+      "kind": "switch",
+      "default": false
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+ "name": "NeoFreeBird",
+ "description": "NeoFreeBird ported to jinsb.",
+ "packages": [
+  {
+   "id": "com.neofreebird.app",
+   "name": "NeoFreeBird",
+   "version": "1.0",
+   "author": "NeoFreeBird, BandarHL (jinsb port)",
+   "description": "NeoFreeBird for X: no ads, video download, timeline filters, confirmations, link cleaning and more. Turn X Lite off when you use it.",
+   "section": "Apps",
+   "app": "com.atebits.Tweetie2",
+   "file": "packages/com.neofreebird.app-1.0.json",
+   "sha256": "3c61ff971990d09d47999a88e73e5f11ba8cfb5f04b359f291141c9305ff737f"
+  }
+ ],
+ "icon": "icon.png"
+}
