@@ -70,3 +70,7 @@ tells X not to ask for promoted content; "No sponsored" removes promoted posts, 
 download and the sensitive media warnings work as in NeoFreeBird. "Also switch off X's ad features" is NeoFreeBird's
 feature switch override for the `ssp_ads_*` switches only, off by default because it can slow scrolling. The ads
 inside the full screen video feed are not covered. Not tried on a device.
+
+The post behind a download is read from the model's `status` getter; when a model has none, the log lists its methods that
+mention status, entities or media (once per class), so the right one can be added. 1.1 of X Essentials and NeoFreeBird
+no longer dump an object's ivars (upstream reads an ivar named `status`): that call prints every value and can be heavy.

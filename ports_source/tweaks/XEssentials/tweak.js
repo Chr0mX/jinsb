@@ -54,16 +54,18 @@ function toast(text, seconds) {
 }
 
 // ---------------- what a class can answer, asked once per class ----------------
-const answers = {}, layouts = {};
+const answers = {}, reported = new Set();
 function can(item, name, selector) {
   const known = answers[name] || (answers[name] = {});
   return selector in known ? known[selector] : (known[selector] = !!item.respondsToSelector_(selector));
 }
 const ask = (item, name, selector) => can(item, name, selector) ? item[selector]() : undefined;
-function ivars(item, name) { return name in layouts ? layouts[name] : (layouts[name] = String(item._ivarDescription())); }
-// An Objective-C ivar "status" holding a post. Swift ivars are left alone: valueForKey: on one can end the app.
-function statusIvar(item, name) {
-  return /^\s*_?status \(TFNTwitterStatus\*\)/m.test(ivars(item, name)) ? item.valueForKey_("status") : null;
+// The post (TFNTwitterStatus) that a view model holds, when it has a `status` getter. Upstream also reads an ivar of that name;
+// a script cannot tell that such an ivar exists without dumping the whole object (_ivarDescription prints every value, and
+// valueForKey: on a missing key ends the app), so only the getter is used.
+function postBehind(item, name) {
+  const post = ask(item, name, "status");
+  return post && typeof post === "object" ? post : null;
 }
 
 // ---------------- the timelines ----------------
@@ -79,8 +81,8 @@ function unwrap(item) {
 const isGoogleAd = name => name.includes("GoogleNativeAd");
 function isSponsored(item, name) {
   if (ask(item, name, "isPromoted")) return true;
-  const status = statusIvar(item, name);
-  if (status && status.isPromoted()) return true;
+  const post = postBehind(item, name);
+  if (post && post.isPromoted()) return true;
   if (name === "TwitterURT.URTTimelineTrendViewModel" || name === "TwitterURT.URTTimelineEventSummaryViewModel") {
     const info = ask(item, name, "scribeItem");
     return !!(info && (info.promoted_id || (info.objectForKey_ && info.objectForKey_("promoted_id"))));
@@ -159,9 +161,13 @@ let queue = null, busy = false, took = false;
 function statusOf(model) {
   const name = nameOfClass(model);
   if (can(model, name, "entities")) return model;
-  const status = can(model, name, "status") ? model.status() : statusIvar(model, name);
-  if (status && status.respondsToSelector_("entities")) return status;
-  log("download: no post found behind " + name);
+  const post = postBehind(model, name);
+  if (post && can(post, nameOfClass(post), "entities")) return post;
+  if (!reported.has(name)) {                    // once per class: what it could offer instead
+    reported.add(name);
+    log("download: no post found behind " + name + ". Methods that may hold it: " +
+      String(model._shortMethodDescription()).split("\n").filter(l => /status|entit|media/i.test(l)).slice(0, 20).join(" | "));
+  }
   return null;
 }
 function videosOf(button) {

@@ -1,0 +1,412 @@
+{
+ "id": "com.neofreebird.app",
+ "name": "NeoFreeBird",
+ "version": "1.1",
+ "author": "NeoFreeBird, BandarHL (jinsb port)",
+ "description": "NeoFreeBird for X: no ads, video download, timeline filters, confirmations, link cleaning and more. Turn X Lite off when you use it.",
+ "section": "Apps",
+ "app": "com.atebits.Tweetie2",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Timelines"
+  },
+  {
+   "key": "noads",
+   "title": "No ads",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "premiumoffer",
+   "title": "No premium offers",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "whotofollow",
+   "title": "No Who to follow",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "prompts",
+   "title": "No prompts or new-posts pill",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "trendvideos",
+   "title": "No video carousel in Explore",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "verified",
+   "title": "Hide verified accounts you don't follow",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "blockedrt",
+   "title": "Hide reposts of accounts that blocked you",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "retweets",
+   "title": "Hide reposts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "quotes",
+   "title": "Hide quotes",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "ai",
+   "title": "Hide AI-labelled posts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "paid",
+   "title": "Hide paid partnerships",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "spaces",
+   "title": "Hide the Spaces bar",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "customtimelines",
+   "title": "Hide custom timelines",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "tweetbutton",
+   "title": "Hide the post button",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Posts and media"
+  },
+  {
+   "key": "download",
+   "title": "Long-press Share to download video",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "viewcount",
+   "title": "Hide view counts",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "bookmark",
+   "title": "Hide the bookmark button",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "downvote",
+   "title": "Hide the downvote button",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "sensitive",
+   "title": "No sensitive media warnings",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "quality",
+   "title": "Load images and video in high quality",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "uploadhd",
+   "title": "Upload videos in full HD",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fullframe",
+   "title": "Show images full frame",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hidemedia",
+   "title": "Hide media previews",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "madeonx",
+   "title": "Hide edited-on-X labels",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "polls",
+   "title": "Show poll results before voting",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "undo",
+   "title": "Undo post (seconds)",
+   "kind": "choice",
+   "default": "Off",
+   "options": [
+    "Off",
+    "5",
+    "10",
+    "20",
+    "30",
+    "60"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "Confirm: the same tap has to come twice within 3 seconds"
+  },
+  {
+   "key": "tweetconfirm",
+   "title": "Confirm replies from the reply bar",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "likeconfirm",
+   "title": "Confirm likes",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "followconfirm",
+   "title": "Confirm follows",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Profiles"
+  },
+  {
+   "key": "blueverified",
+   "title": "Hide blue checkmarks",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "squareavatars",
+   "title": "Square avatars",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "unrounded",
+   "title": "Full follower and post counts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "followbutton",
+   "title": "Follow button instead of Subscribe",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hidefollow",
+   "title": "Hide Follow on posts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hidemessage",
+   "title": "Hide Message on posts",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fastblock",
+   "title": "Block and mute without asking",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Search, links and video player"
+  },
+  {
+   "key": "nohistory",
+   "title": "No search history",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "trends",
+   "title": "Hide trends in Explore",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "blocktracking",
+   "title": "Block link tracking",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "striptracking",
+   "title": "Remove tracking from shared links",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "sharedomain",
+   "title": "Domain of shared links (empty: unchanged)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "safari",
+   "title": "Open links in Safari",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "immersivescroll",
+   "title": "No swiping to the next video",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "doubletap",
+   "title": "No double tap to like in the video player",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "docking",
+   "title": "No video docking",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Other"
+  },
+  {
+   "key": "focus",
+   "title": "Stay where you were after coming back",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "scrollbar",
+   "title": "Show the scroll indicator",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "typing",
+   "title": "Hide the typing indicator",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "screencapture",
+   "title": "Hide screen recording from the app",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "premium",
+   "title": "Premium features inside the app",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Feature switches"
+  },
+  {
+   "key": "switches",
+   "title": "Feature switch overrides (can slow scrolling)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "The settings below only work with feature switch overrides on."
+  },
+  {
+   "key": "grokanalyze",
+   "title": "No Grok analyze buttons",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "grokcreate",
+   "title": "No Grok creation buttons",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "upsells",
+   "title": "No premium upsells or Boost buttons",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "autotranslate",
+   "title": "No automatic translation",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "captions",
+   "title": "No video captions",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "articles",
+   "title": "No Articles tab on profiles",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "highlights",
+   "title": "No Highlights tab on profiles",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "replycontext",
+   "title": "Keep the context above replies",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "carousel",
+   "title": "No media carousel",
+   "kind": "switch",
+   "default": false
+  }
+ ],
+ "script": "// NeoFreeBird for jinsb - runs in the X app (\"app\" in package.json).\n// A port of https://github.com/NeoFreeBird/app (commit 04a0c26, GPL-3.0; built on BHTwitter by BandarHL); this script is\n// GPL-3.0 too. The X classes, selectors and feature switch names come from that commit unless a line says otherwise.\n// A class or method that the installed X lacks is reported in the log, and that feature does nothing.\n// always() works on every thread; hook() only runs when X calls the method on its main thread.\n\nconst off = value => value === undefined || value === null || value === false || value === \"\" || value === \"Off\";\nconst enabled = key => !off(pref(key));\nconst said = new Set();\nfunction guard(what, fn) {                       // one failing feature does not stop the others; each error is logged once\n  try { return fn(); } catch (e) { const line = what + \": \" + e; if (!said.has(line)) { said.add(line); log(line); } }\n}\nconst when = (key, value) => () => enabled(key) ? value : undefined;        // a hook's answer; undefined: the original's\n\n// ---------------- methods that only have to say yes, no or nothing ----------------\nconst INTERSTITIALS = [\"TFNTwitterStatus\", \"URTTimelineStatusItemViewModel\", \"T1TwitterCoreStatusViewModelAdapter\"];\nconst ALWAYS = {\n  noads: [\n    [\"TFNTwitterAPICommandContext\", \"allowPromotedContent\", 0],\n    [\"TFNTwitterAccount\", \"isVideoDynamicAdEnabled\", 0]],\n  premiumoffer: [[\"T1ProfileSummaryView\", \"shouldShowGetVerifiedButton\", 0]],\n  sensitive: [\n    [\"TFNTwitterAccount\", \"isSensitiveTweetWarningsComposeEnabled\", 0],\n    [\"TFNTwitterAccount\", \"isSensitiveTweetWarningsConsumeEnabled\", 0],\n    [\"TFSTwitterSettings\", \"showSensitiveMedia\", 1],\n    [\"+HFHealthSafetyFeature\", \"isTweetMedialInterstitialEnabled:\", 0],\n    ...INTERSTITIALS.flatMap(c => [[c, \"hasImageInterstitial\", 0], [c, \"imageInterstitial\", 0], [c, \"innerImageInterstitial\", 0],\n      [c, \"isPossiblySensitiveViewModelForAccount:\", 0]])],\n  quality: [\n    [\"T1ImageDisplayView\", \"_tfn_shouldUseHighestQualityImage\", 1],\n    [\"T1ImageDisplayView\", \"_tfn_shouldUseHighQualityImage\", 1],\n    [\"TAVTechnologicalPlayerInternalState\", \"allowsRaisedMaximumResolution\", 1],\n    [\"TFNTwitterAccount\", \"isDoubleMaxZoomFor4KImagesEnabled\", 1]],\n  uploadhd: [\n    [\"T1VideoQualityUploadSettings\", \"shouldAllowFullHdVideoUpload:\", 1],\n    [\"T1LongerVideoUploadEnabledConfig\", \"isUploadFullHDVideoEnabled\", 1],\n    [\"T1LongerVideoUploadEnabledConfig\", \"isUploadFullHDVideoEnabledByDefault\", 1]],\n  grokcreate: [\n    [\"T1TweetComposeViewController\", \"photoEditorCanEditWithGrok:\", 0],\n    [\"T1StatusPhotoEditorHandler\", \"photoEditorCanEditWithGrok:\", 0]],\n  blueverified: [\n    ...[\"TFSTwitterUser\", \"TFSTwitterUserSource\", \"TFSTwitterTypeaheadUser\"].flatMap(c => [[c, \"isBlueVerified\", 0], [c, \"verified\", 0]]),\n    [\"T1TwitterCoreStatusViewModelAdapter\", \"isFromUserBlueVerified\", 0],\n    [\"T1TwitterCoreStatusViewModelAdapter\", \"isFromUserVerified\", 0]],\n  nohistory: [[\"TTSRecentSearchesDatastore\", \"_tse_setRecentSearch:\", 0]],\n  madeonx: [[\"T1StatusEditedOnXLabelAdapter\", \"shouldBeVisibleForViewModel:\", 0]],\n  spaces: [\n    [\"T1FleetLineHeaderController\", \"_t1_shouldShowFleetLine\", 0],\n    [\"_TtC14T1TwitterSwift28FleetLineAccessoryController\", \"isHidden\", 1],\n    [\"_TtC14T1TwitterSwift28FleetLineAccessoryController\", \"accessoryView\", 0]],\n  typing: [[\"Subsystem_ios_iosArm64_mainXChatConnectionManagerImpl\", \"onMeTypingConversationId:\", 0]],\n  screencapture: [[\"UIScreen\", \"isCaptured\", 0]],\n  focus: [\n    [\"TFNTwitterAccount\", \"shouldJumpBackToHomeWithActiveTimeStamp:inactiveTimeStamp:\", 0],\n    [\"T1ViewControllerScribeEventObserver\", \"viewControllerApplicationDidBecomeActive:\", 0]],\n  blocktracking: [\n    [\"+TNUTalonUtilities\", \"sendTalonRequestForAnalytics:\", 0],\n    [\"TFNTwitterAdsTPMIdSyncManager\", \"shouldCreateRedirectURLForURL:\", 0]],\n  docking: [[\"T1ImmersiveViewController\", \"isCurrentCardDockEligible\", 0]],\n  immersivescroll: [\n    [\"T1ImmersiveViewController\", \"allowsUpwardSwipeToDismiss\", 0],\n    [\"T1ImmersiveViewControllerV2\", \"allowsUpwardSwipeToDismiss\", 0]],\n  scrollbar: [[\"+TFSAccountFeatureSwitches\", \"isShowsVerticalScrollIndicatorEnabled\", 1]],\n  fastblock: [\n    [\"TFNTwitterAccount\", \"isXDSAlertBlockUserEnabled\", 0],\n    [\"TFNTwitterAccount\", \"shouldDisplayUserMuteConfirmationAlert\", 0],\n    [\"TUIFollowButtonV2\", \"confirmBlock\", 0]],\n  undo: [\"hasAccessToUndoSend\", \"isUndoSendTurnedOnForOriginalTweets\", \"isUndoSendTurnedOnForReplyTweets\",\n    \"isUndoSendTurnedOnForQuoteTweets\", \"isUndoSendTurnedOnForTweetstormTweets\", \"isUndoSendTurnedOnForPollTweets\"]\n    .map(sel => [\"T1UndoSendConfig\", sel, 1]),\n};\nconst replaced = {};\nfunction applyAlways() {\n  for (const key in ALWAYS) {\n    if (replaced[key]) for (const turn of replaced[key]) turn(enabled(key));\n    else if (enabled(key)) replaced[key] = ALWAYS[key].map(([c, sel, value]) => always(c, sel, value));\n  }\n}\n\n// ---------------- messages on screen ----------------\nconst keyWindow = () => cls(\"UIApplication\").sharedApplication().keyWindow();\nlet toastLabel = null;\nfunction toast(text, seconds) {\n  guard(\"message\", () => {\n    if (toastLabel) toastLabel.removeFromSuperview();\n    const window = keyWindow(), b = window.bounds();\n    const l = cls(\"UILabel\").alloc().initWithFrame_([(b[2] - 280) / 2, b[3] * 0.7, 280, 36]);\n    l.setTextAlignment_(1);\n    l.setTextColor_(cls(\"UIColor\").whiteColor());\n    l.setBackgroundColor_(cls(\"UIColor\").blackColor().colorWithAlphaComponent_(0.75));\n    l.setFont_(cls(\"UIFont\").boldSystemFontOfSize_(14));\n    l.setText_(text);\n    window.addSubview_(l);\n    toastLabel = l;\n    if (seconds) after(seconds, () => guard(\"message\", () => { if (toastLabel === l) { l.removeFromSuperview(); toastLabel = null; } }));\n  });\n}\n\n// Upstream asks with an alert, whose buttons need blocks; a script has none. Here the same tap has to come twice.\nlet armed = null;\nfunction confirmed(key, what) {\n  const now = Date.now();\n  if (armed && armed.key === key && now - armed.at < 3000) { armed = null; return true; }\n  armed = { key, at: now };\n  toast(\"Tap again to \" + what, 3);\n  return false;\n}\n\n// ---------------- what a class can answer, asked once per class ----------------\nconst answers = {}, reported = new Set();\nfunction can(item, name, selector) {\n  const known = answers[name] || (answers[name] = {});\n  return selector in known ? known[selector] : (known[selector] = !!item.respondsToSelector_(selector));\n}\nconst ask = (item, name, selector) => can(item, name, selector) ? item[selector]() : undefined;\n// The post (TFNTwitterStatus) that a view model holds, when it has a `status` getter. Upstream also reads an ivar of that name;\n// a script cannot tell that such an ivar exists without dumping the whole object (_ivarDescription prints every value, and\n// valueForKey: on a missing key ends the app), so only the getter is used.\nfunction postBehind(item, name) {\n  const post = ask(item, name, \"status\");\n  return post && typeof post === \"object\" ? post : null;\n}\n\n// ---------------- the timelines ----------------\nconst FILTERS = [\"noads\", \"premiumoffer\", \"trendvideos\", \"whotofollow\", \"prompts\", \"verified\", \"blockedrt\", \"retweets\", \"quotes\", \"ai\", \"paid\"];\nconst nameOfClass = object => String(object.class());\nfunction unwrap(item) {\n  if (!item || typeof item.class !== \"function\") return [item, \"\"];\n  let name = nameOfClass(item);\n  if (name === \"TFNDataViewItem\" && can(item, name, \"item\")) { item = item.item(); name = nameOfClass(item); }\n  return [item, name];\n}\nfunction isAd(item, name) {\n  if (name.includes(\"GoogleNativeAd\")) return true;\n  if (ask(item, name, \"isPromoted\")) return true;\n  const post = postBehind(item, name);\n  if (post && post.isPromoted()) return true;\n  if (name === \"TwitterURT.URTTimelineTrendViewModel\" || name === \"TwitterURT.URTTimelineEventSummaryViewModel\") {\n    const info = ask(item, name, \"scribeItem\");\n    return !!(info && (info.promoted_id || (info.objectForKey_ && info.objectForKey_(\"promoted_id\"))));\n  }\n  return false;\n}\n\n// Where a list is shown: the classes of its controller and of everything above it.\nconst PLACES = {\n  conversation: [\"T1ConversationContainerViewController\"], profile: [\"T1ProfileViewController\"],\n  search: [\"TTSSearchContainerViewController\", \"TTSSearchContainerViewControllerV2\"],\n  notifications: [\"T1NotificationsViewController\"], interactions: [\"T1PostInteractionsViewController\"],\n  list: [\"T1ListDetailsViewController\", \"_TtC33TwitterListsFeatureImplementation32ListDetailsContentViewController\"],\n};\nfunction placeOf(controller) {\n  const place = {}, kinds = Object.keys(PLACES).map(key => [key, PLACES[key].map(c => cls(c)).filter(c => c)]);\n  for (let c = controller, depth = 0; c && depth < 12; depth++) {\n    for (const [key, classes] of kinds) if (!place[key] && classes.some(k => c.isKindOfClass_(k))) place[key] = true;\n    c = c.parentViewController() || c.navigationController() || c.presentingViewController();\n  }\n  return place;\n}\nfunction myUserID() {\n  return guard(\"account\", () => cls(\"T1HostViewController\").sharedHostViewController().currentAccount().userID()) || 0;\n}\n// User ids are 64-bit and a script's numbers keep 53 bits; they are only compared with each other here.\nconst authorID = (item, name) => { const user = ask(item, name, \"fromUser\"); return user ? user.userID() : 0; };\nconst own = (item, name, mine) => mine !== 0 && authorID(item, name) === mine;\nconst relationState = (user, getter) => {\n  if (!user || !user.respondsToSelector_(\"relationship\")) return 0;\n  const relationship = user.relationship();\n  return relationship && relationship.respondsToSelector_(getter) ? relationship[getter]() : 0;\n};\n\nfunction conversationFacts(sections) {           // who started the thread, and whom they answered in it\n  let root = 0;\n  const answered = new Set(), items = [];\n  for (const section of sections) if (Array.isArray(section)) for (const wrapped of section) items.push(unwrap(wrapped));\n  const isReply = (item, name) => String(ask(item, name, \"entryID\") || \"\").includes(\"conversationthread\");\n  for (const [item, name] of items) if (!root && !isReply(item, name)) root = ask(item, name, \"representedFromUserID\") || 0;\n  if (root) for (const [item, name] of items) {\n    if (isReply(item, name) && ask(item, name, \"representedFromUserID\") === root) {\n      const to = ask(item, name, \"inReplyToUserID\");\n      if (to) answered.add(to);\n    }\n  }\n  return { root, answered };\n}\nfunction hideVerified(item, name, context) {\n  if (!ask(item, name, \"isFromUserVerified\") || ask(item, name, \"displayAsBookmarked\")) return false;\n  const social = ask(item, name, \"isReplyAndShouldShowSocialContext\");\n  if (context.place.conversation) {\n    if (!String(ask(item, name, \"entryID\") || \"\").includes(\"conversationthread\")) return false;\n    const { root, answered } = context.thread;\n    const user = ask(item, name, \"representedFromUserID\") || 0;\n    if (root && (user === root || answered.has(user))) return false;\n  } else if (social) return false;\n  return ask(item, name, \"representedFromUserFollowedByCurrentAccountState\") !== 1;       // 1: you follow them\n}\nfunction hidden(item, name, context) {\n  const on = context.on, place = context.place;\n  if (on.noads && isAd(item, name)) return true;\n  if (on.premiumoffer && name === \"TwitterURT.URTTimelineMessageItemViewModel\") return true;\n  if (on.trendvideos && context.location === \"OTHER\" && name === \"T1TwitterSwift.URTTimelineCarouselViewModel\") return true;\n  if (on.verified && !place.profile && !place.search && hideVerified(item, name, context)) return true;\n  if (place.notifications) return false;\n  if (on.blockedrt) {\n    if (ask(item, name, \"isRetweet\") && relationState(ask(item, name, \"representedFromUser\"), \"blockingCurrentAccountState\") === 1) return true;\n    if (place.list && (relationState(ask(item, name, \"representedFromUser\"), \"blockedByCurrentAccountState\") === 1 ||\n        relationState(ask(item, name, \"fromUser\"), \"blockedByCurrentAccountState\") === 1)) return true;\n  }\n  if (on.prompts && name === \"TwitterURT.URTTimelinePromptViewModel\") return true;\n  if (on.whotofollow && ask(item, name, \"scribeComponent\") === \"suggest_who_to_follow\") return true;\n  if (on.whotofollow && place.profile && name === \"T1TwitterSwift.URTTimelineCarouselViewModel\") return true;\n  if (!place.profile) {\n    const elsewhere = !place.interactions;\n    if (on.quotes && elsewhere && ask(item, name, \"isQuoteStatus\") && !own(item, name, context.me) && !ask(item, name, \"isReplyAndShouldShowSocialContext\")) return true;\n    if (on.retweets && elsewhere && ask(item, name, \"isRetweet\") && !own(item, name, context.me)) return true;\n    if (on.ai && ask(item, name, \"hasAIGeneratedDisclosure\") && !own(item, name, context.me)) return true;\n    if (on.paid && ask(item, name, \"hasPaidPromotionDisclosure\") && !own(item, name, context.me)) return true;\n  }\n  const entry = String(ask(item, name, \"entryID\") || \"\");\n  if (place.conversation && entry.startsWith(\"tweetdetailrelatedtweets\")) return true;\n  return !!(on.whotofollow && entry.includes(\"who-to-follow\"));\n}\n\nconst verdicts = new Map();                      // entryID -> hidden, for one combination of settings and place\nlet verdictsFor = \"\";\nconst HEADER = \"TwitterURT.URTModuleHeaderViewModel\", FOOTER = \"TwitterURT.URTModuleFooterViewModel\";\n// The sections without what is hidden, or null when nothing is.\nfunction filtered(controller, sections) {\n  const on = {};\n  for (const key of FILTERS) on[key] = enabled(key);\n  if (!sections || !sections.length || !FILTERS.some(key => on[key])) return null;\n  const context = { on, place: placeOf(controller), location: null, me: 0, thread: { root: 0, answered: new Set() } };\n  if (on.trendvideos && controller.respondsToSelector_(\"adDisplayLocation\")) context.location = controller.adDisplayLocation();\n  if (on.quotes || on.retweets || on.ai || on.paid) context.me = myUserID();\n  if (on.verified && context.place.conversation) context.thread = conversationFacts(sections);\n  const signature = JSON.stringify([on, context.place, context.location, context.thread.root, [...context.thread.answered]]);\n  if (signature !== verdictsFor || verdicts.size > 4000) { verdicts.clear(); verdictsFor = signature; }\n\n  let gone = 0;\n  const kept = [];\n  for (const section of sections) {\n    if (!Array.isArray(section)) { kept.push(section); continue; }\n    const rows = section.map(unwrap);\n    const drop = rows.map(([item, name]) => guard(\"filtering \" + name, () => {\n      const entry = ask(item, name, \"entryID\");\n      if (entry && verdicts.has(entry)) return verdicts.get(entry);\n      const verdict = hidden(item, name, context);\n      if (entry) verdicts.set(entry, verdict);\n      return verdict;\n    }) === true);\n    for (let i = 0; i < rows.length; i++) {      // a module whose content is all gone loses its header and footer\n      if (drop[i] || rows[i][1] !== HEADER) continue;\n      let j = i + 1, content = 0, all = true;\n      for (; j < rows.length && rows[j][1] !== HEADER && rows[j][1] !== FOOTER; j++) { content++; all = all && drop[j]; }\n      if (content && all) { drop[i] = true; if (j < rows.length && rows[j][1] === FOOTER) drop[j] = true; }\n    }\n    const rest = section.filter((_, i) => !drop[i]);\n    gone += section.length - rest.length;\n    if (rest.length) kept.push(rest);\n  }\n  return gone ? kept : null;\n}\nfunction hookTimelines() {\n  hook(\"TFNItemsDataViewController\", \"setSections:restoreScrollPosition:\", (self, orig, sections, restore) => {\n    const rest = guard(\"timeline\", () => filtered(self, sections));\n    rest ? orig(rest, restore) : orig();\n  });\n  hook(\"TFNItemsDataViewController\", \"updateSections:reconfigureItemIdentifiers:withRowAnimation:completion:\",\n    (self, orig, sections, ids, animation, done) => {\n      const rest = guard(\"timeline\", () => filtered(self, sections));\n      rest ? orig(rest, ids, animation, done) : orig();\n    });\n}\nfunction filterScreen() {                        // the timeline on screen was filled before the tweak came in\n  guard(\"timeline on screen\", () => {\n    const Items = cls(\"TFNItemsDataViewController\"), seen = new Set();\n    if (!Items) return;\n    for (const list of views(\"UICollectionView\").concat(views(\"UITableView\")))\n      for (let r = list.nextResponder(); r; r = r.nextResponder())\n        if (r.isKindOfClass_(Items)) {\n          const id = String(r);\n          if (!seen.has(id)) { seen.add(id); r.setSections_restoreScrollPosition_(r.sections(), true); }\n          break;\n        }\n  });\n}\n\n// ---------------- download ----------------\n// A long press on a post's share button. (Upstream adds a menu entry, which needs a block, and re-muxes with FFmpeg.)\n// Every video and GIF of the post is saved in its highest mp4 quality; the share sheet then offers \"Save Video\".\nlet queue = null, busy = false, took = false;\n\nfunction statusOf(model) {\n  const name = nameOfClass(model);\n  if (can(model, name, \"entities\")) return model;\n  const post = postBehind(model, name);\n  if (post && can(post, nameOfClass(post), \"entities\")) return post;\n  if (!reported.has(name)) {                    // once per class: what it could offer instead\n    reported.add(name);\n    log(\"download: no post found behind \" + name + \". Methods that may hold it: \" +\n      String(model._shortMethodDescription()).split(\"\\n\").filter(l => /status|entit|media/i.test(l)).slice(0, 20).join(\" | \"));\n  }\n  return null;\n}\nfunction videosOf(button) {\n  const row = cls(\"TTAStatusInlineActionsView\");\n  let view = button;\n  for (let depth = 0; view && row && !view.isKindOfClass_(row) && depth < 6; depth++) view = view.superview();\n  const model = view && row && view.isKindOfClass_(row) ? view.viewModel() : null;\n  const status = model ? statusOf(model) : null;\n  const entities = status && status.entities();\n  const media = (entities && entities.media()) || [];\n  const urls = [];\n  for (const m of media) {\n    if (!m.respondsToSelector_(\"mediaType\") || (m.mediaType() !== 2 && m.mediaType() !== 3)) continue;     // 2 GIF, 3 video\n    let best = null, pixels = -1;\n    for (const variant of m.videoInfo().variants() || []) {\n      const url = String(variant.url() || \"\");\n      if (!url || variant.contentType() !== \"video/mp4\") continue;\n      const size = url.match(/\\/(\\d+)x(\\d+)\\//), area = size ? size[1] * size[2] : 0;\n      if (area > pixels) { pixels = area; best = url; }\n    }\n    if (best) urls.push(best);\n  }\n  return urls;\n}\nconst files = () => cls(\"NSFileManager\").defaultManager();\nconst temporary = () => String(files().temporaryDirectory().path());\nfunction keep(data, name) {                      // data -> a file that iOS can play, else null\n  if (!data) return null;\n  const path = temporary() + \"/\" + name;\n  if (!files().createFileAtPath_contents_attributes_(path, data, null)) return null;\n  const url = cls(\"NSURL\").fileURLWithPath_(path);\n  if (cls(\"AVURLAsset\").URLAssetWithURL_options_(url, null).isPlayable()) return url;\n  files().removeItemAtPath_error_(path, null);\n  return null;\n}\nfunction share(urls) {\n  const window = keyWindow();\n  let top = window.rootViewController();\n  for (let next; (next = top.presentedViewController()); ) top = next;\n  const sheet = cls(\"UIActivityViewController\").alloc().initWithActivityItems_applicationActivities_(urls, null);\n  const popover = sheet.popoverPresentationController();                       // iPad\n  if (popover) { const b = window.bounds(); popover.setSourceView_(window); popover.setSourceRect_([b[2] / 2, b[3] / 2, 1, 1]); }\n  top.presentViewController_animated_completion_(sheet, true, null);\n}\nfunction download(urls) {\n  if (busy) return toast(\"Still downloading\", 2);\n  if (!queue) queue = cls(\"NSOperationQueue\").alloc().init();\n  const operations = urls.map(url => {             // NSData reads the address on a background queue of X\n    const op = cls(\"NSInvocationOperation\").alloc().initWithTarget_selector_object_(cls(\"NSData\"), \"dataWithContentsOfURL:\", cls(\"NSURL\").URLWithString_(url));\n    queue.addOperation_(op);\n    return op;\n  });\n  busy = true;\n  toast(\"Downloading…\");\n  const started = Date.now();\n  const wait = () => {\n    try {\n      if (!operations.every(op => op.isFinished())) {\n        if (Date.now() - started > 180000) throw new Error(\"no answer in 3 minutes\");\n        return after(0.5, wait);\n      }\n      const saved = operations.map((op, i) => keep(op.result(), \"nfb_\" + started + \"_\" + i + \".mp4\")).filter(url => url);\n      busy = false;\n      if (!saved.length) return toast(\"Download failed\", 3);\n      toast(saved.length < urls.length ? (urls.length - saved.length) + \" video(s) failed\" : \"Downloaded\", 2);\n      share(saved);\n    } catch (e) { busy = false; log(\"download: \" + e); toast(\"Download failed\", 3); }\n  };\n  after(0.5, wait);\n}\n\n// ---------------- links ----------------\n// Upstream: the share id parameters s, t, a go, known tracking parameters go, and the host can be changed.\nconst TRACKERS = new Set([\"fbclid\", \"gclid\", \"gclsrc\", \"dclid\", \"gbraid\", \"wbraid\", \"msclkid\", \"twclid\", \"ttclid\", \"li_fat_id\",\n  \"igshid\", \"igsh\", \"mc_cid\", \"mc_eid\", \"_hsenc\", \"_hsmi\", \"mkt_tok\", \"yclid\", \"ref_src\"]);\nconst POST_LINK = /^https?:\\/\\/(www\\.|mobile\\.)?(x|twitter)\\.com\\/[^\\/?#\\s]+\\/status\\/\\d+[^\\s]*$/i;\nfunction cleanShare(url) {\n  if (typeof url !== \"string\") return url;\n  const parts = url.match(/^(https?:\\/\\/)([^\\/?#]+)([^?#]*)(\\?[^#]*)?(#.*)?$/i);\n  if (!parts) return url;\n  let [, scheme, host, path, query = \"\", fragment = \"\"] = parts;\n  if (enabled(\"striptracking\") && query) {\n    const kept = query.slice(1).split(\"&\").filter(pair => {\n      const key = pair.split(\"=\")[0].toLowerCase();\n      return key && ![\"s\", \"t\", \"a\"].includes(key) && !key.startsWith(\"utm_\") && !TRACKERS.has(key);\n    });\n    query = kept.length ? \"?\" + kept.join(\"&\") : \"\";\n  }\n  const domain = String(pref(\"sharedomain\") || \"\").trim();\n  if (domain && /^(www\\.|mobile\\.)?(x|twitter)\\.com$/i.test(host)) host = domain;\n  return scheme + host + path + query + fragment;\n}\nfunction cleaned(orig) { const url = orig(), out = cleanShare(url); return out === url ? undefined : out; }\n\n// ---------------- hooks that are only put in when their setting is first switched on ----------------\nfunction hide(view) { view.setHidden_(true); view.setUserInteractionEnabled_(false); view.setAlpha_(0); }\nfunction hideWhenShown(className, key) {\n  hook(className, \"didMoveToWindow\", (self, orig) => { orig(); if (enabled(key)) guard(key, () => hide(self)); });\n}\nconst HOOKS = {\n  noads: () => hook(\"TFNTwitterStatus\", \"isCardHidden\", self => enabled(\"noads\") && self.isPromoted() ? true : undefined),\n  sensitive: () => {\n    hook(\"XDSSensitiveMediaOverlay\", \"setHidden:\", (self, orig) => { enabled(\"sensitive\") ? orig(true) : orig(); });\n    hook(\"XDSSensitiveMediaOverlay\", \"didMoveToWindow\", (self, orig) => { orig(); if (enabled(\"sensitive\")) self.setHidden_(true); });\n  },\n  download: () => hook(\"TTAStatusInlineShareButton\", \"didLongPressActionButton:\", (self, orig, gesture) => {\n    const state = gesture.state();\n    if (state === 1) {                             // the press has just begun\n      const urls = enabled(\"download\") ? guard(\"download\", () => videosOf(self)) || [] : [];\n      took = urls.length > 0;\n      if (took) guard(\"download\", () => download(urls));\n    }\n    if (!took) orig();\n    if (state >= 3) took = false;\n  }),\n  viewcount: () => {\n    hook(\"T1ConversationFooterTextView\", \"updateFooterTextView\", (self, orig) => {\n      const item = enabled(\"viewcount\") ? guard(\"view count\", () => self.footerItem()) : null;\n      const count = item ? guard(\"view count\", () => item.viewCount()) : null;\n      if (count === null || count === undefined) return orig();\n      item.setViewCount_(null);\n      orig();\n      item.setViewCount_(count);\n    });\n    hookInlineButtons();\n  },\n  bookmark: () => hookInlineButtons(),\n  downvote: () => hookInlineButtons(),\n  hidefollow: () => hook(\"TTAStatusAuthorView\", \"setFollowControlHidden:\", (self, orig) => { enabled(\"hidefollow\") ? orig(true) : orig(); }),\n  hidemessage: () => hook(\"TTAStatusAuthorView\", \"_t1_screenshots_modified_setHidden:view:\", (self, orig, value, view) => {\n    const message = enabled(\"hidemessage\") && view ? guard(\"message button\", () => self.messageButton()) : null;\n    if (message && view.isEqual_(message)) { view.setUserInteractionEnabled_(false); orig(true); } else orig();\n  }),\n  unrounded: () => {\n    const full = (count, text) => {                // where the short number (\"12.3K\") stands, and the whole one\n      const short = String(text).match(/\\d[\\d.,]*\\s?[KMB](?![a-z])/);\n      return short && typeof count === \"number\" ? [short.index, short[0].length, count.toLocaleString(\"en-US\")] : null;\n    };\n    hook(\"T1ProfileFriendsFollowingViewModel\", \"_t1_followCountTextWithLabel:singularLabel:count:highlighted:\",\n      (self, orig, label, singular, count) => {\n        const original = orig();\n        if (!enabled(\"unrounded\") || !original) return;\n        const at = guard(\"follower count\", () => full(count, original.string()));\n        if (!at) return;\n        const copy = original.mutableCopy();\n        copy.replaceCharactersInRange_withString_([at[0], at[1]], at[2]);\n        return copy;\n      });\n    hook(\"T1ProfileDisplayNormalMainContentProvider\", \"_tweetsSubtitle\", (self, orig) => {\n      const original = orig();\n      if (!enabled(\"unrounded\") || typeof original !== \"string\") return;\n      const at = guard(\"post count\", () => full(self.viewModel().tweetCount(), original));\n      return at ? original.slice(0, at[0]) + at[2] + original.slice(at[0] + at[1]) : undefined;\n    });\n  },\n  followbutton: () => hook(\"TFSTwitterRelationship\", \"superFollowEligibleState\",\n    self => enabled(\"followbutton\") && self.superFollowingState() !== 1 ? 2 : undefined),\n  squareavatars: () => {\n    hook(\"+TUIAvatarImageView\", \"avatarImageViewStyleWithProfileImageShape:identityType:\", when(\"squareavatars\", 3));\n    for (const c of [\"TFNAvatarImageView\", \"TUIAvatarImageView\"])\n      hook(c, \"setStyle:\", (self, orig, style) => { enabled(\"squareavatars\") && style === 2 ? orig(3) : orig(); });\n  },\n  fullframe: () => hook(\"T1StandardStatusAttachmentViewAdapter\", \"displayType\",\n    self => enabled(\"fullframe\") && self.attachmentType() === 2 ? 1 : undefined),\n  hidemedia: () => hook(\"T1StandardStatusAttachmentViewAdapter\", \"shouldBeVisibleForViewModel:\", (self, orig) => {\n    const visible = orig();\n    return visible && enabled(\"hidemedia\") && [2, 3, 4].includes(self.attachmentType()) ? false : undefined;\n  }),\n  prompts: () => hideWhenShown(\"TFNPillControl\", \"prompts\"),                   // the \"new posts\" pill\n  tweetbutton: () => hideWhenShown(\"TFNFloatingActionButton\", \"tweetbutton\"),\n  grokcreate: () => hideWhenShown(\"T1StandardStatusAskGrokButtonView\", \"grokcreate\"),\n  spaces: () => {\n    for (const sel of [\"intrinsicContentSize\", \"sizeThatFits:\"])\n      hook(\"T1FleetLineView\", sel, (self, orig) => { const size = orig(); return enabled(\"spaces\") ? [size[0], 0] : undefined; });\n  },\n  customtimelines: () => {\n    hook(\"_TtC32TwitterHomeFeatureImplementation35HomeTimelineContainerViewController\",\n      \"pinnedTimelinesRepository:didChangeWithPinnedTimelineModels:\",\n      (self, orig, repository) => { enabled(\"customtimelines\") ? orig(repository, []) : orig(); });\n    hook(\"_TtC32TwitterHomeFeatureImplementation31CachedPinnedTimelinesRepository\", \"updatePinnedTimelines:\",\n      (self, orig) => { if (!enabled(\"customtimelines\")) orig(); });\n  },\n  trends: () => {\n    const Explore = \"_TtC14T1TwitterSwift28GuideContainerViewController\";\n    hook(Explore, \"viewDidLoad\", (self, orig) => {\n      orig();\n      if (enabled(\"trends\")) guard(\"trends\", () => {\n        const view = self.viewIfLoaded();\n        if (view) { view.setHidden_(true); view.setUserInteractionEnabled_(false); }\n        const chrome = cls(\"_TtC14T1TwitterSwift23URTChromeViewController\");\n        if (chrome) for (const child of self.childViewControllers()) if (child.isKindOfClass_(chrome)) child.view().setHidden_(true);\n      });\n    });\n    hook(Explore, \"tfn_navigationBarAccessoryView\", when(\"trends\", null));\n  },\n  nohistory: () => hook(\"TTSRecentSearchesDatastore\", \"recentSearches\", when(\"nohistory\", [])),\n  immersivescroll: () => {\n    const upward = (self, gesture) => guard(\"swipe\", () => {\n      const Pan = cls(\"UIPanGestureRecognizer\");\n      return !!Pan && gesture.isKindOfClass_(Pan) && gesture.velocityInView_(self.view())[1] < 0;\n    });\n    for (const c of [\"T1ImmersiveViewController\", \"T1ImmersiveViewControllerV2\"]) {\n      hook(c, \"gestureRecognizerShouldBegin:\", (self, orig, gesture) => enabled(\"immersivescroll\") && upward(self, gesture) ? false : undefined);\n      hook(c, \"handlePan:\", (self, orig, pan) => { if (!(enabled(\"immersivescroll\") && upward(self, pan))) orig(); });\n    }\n  },\n  doubletap: () => hookDoubleTap(),\n  likeconfirm: () => {\n    hook(\"TTAStatusInlineActionsView\", \"didTapInlineActionButton:\", (self, orig, button) => {\n      const heart = enabled(\"likeconfirm\") ? cls(\"TTAStatusInlineFavoriteButton\") : null;\n      if (heart && button && button.isKindOfClass_(heart) && !confirmed(\"like \" + button, \"like\")) return;\n      orig();\n    });\n    hookDoubleTap();\n  },\n  followconfirm: () => {\n    hook(\"TUIFollowControl\", \"_followUser:event:\", (self, orig) => { if (!enabled(\"followconfirm\") || confirmed(\"follow \" + self, \"follow\")) orig(); });\n    hook(\"TUIFollowButtonV2\", \"buttonTapped\", (self, orig) => { if (!enabled(\"followconfirm\") || confirmed(\"follow \" + self, \"follow\")) orig(); });\n  },\n  // Only the reply bar: the composer's Post button passes an argument that may be no object, which a script cannot take.\n  tweetconfirm: () => hook(\"T1PersistentComposeViewController\", \"_t1_sendReply\",\n    (self, orig) => { if (!enabled(\"tweetconfirm\") || confirmed(\"reply \" + self, \"send the reply\")) orig(); }),\n  fastblock: () => {\n    for (const verb of [\"Block\", \"Unblock\", \"BlockMessage\", \"UnblockMessage\"])\n      hook(\"TUIFollowControl\", \"_\" + verb[0].toLowerCase() + verb.slice(1) + \"User:event:\", (self, orig, user, event) => {\n        enabled(\"fastblock\") ? self[\"_do\" + verb + \"User_event_\"](user, event) : orig();\n      });\n  },\n  undo: () => {\n    const seconds = () => enabled(\"undo\") ? Number(pref(\"undo\")) : 0;\n    hook(\"T1UndoSendConfig\", \"undoTimeInterval\", () => seconds() || undefined);\n    hook(\"TFNTwitterComposition\", \"undoTimeInterval\", () => seconds() || undefined);\n    hook(\"TFNTwitterComposition\", \"undoableSendDate\", self => {\n      const added = seconds() ? self.undoableAddedDate() : null;\n      return added ? added.dateByAddingTimeInterval_(seconds()) : undefined;\n    });\n  },\n  polls: () => {\n    for (const sel of [\"stringForKey:\", \"stringForKey:defaultValue:\"])\n      hook(\"TFCCardData\", sel, (self, orig, key) => {\n        const title = orig();\n        const match = enabled(\"polls\") && typeof key === \"string\" ? key.match(/^choice([1-4])_label$/) : null;\n        if (!match || !title) return;\n        return guard(\"poll\", () => {\n          if (self.boolForKey_(\"counts_are_final\") || orig(\"selected_choice\")) return title;      // results show already\n          let total = 0, votes = 0;\n          for (let i = 1; i <= 4; i++) {\n            const name = \"choice\" + i + \"_count\";\n            const count = Number(self.numberForKey_(name) || self.numberFromStringForKey_(name) || 0);\n            total += count;\n            if (i === Number(match[1])) votes = count;\n          }\n          return total > 0 ? title + \" (\" + Math.round(100 * votes / total) + \"%)\" : title;\n        }) || title;\n      });\n  },\n  blocktracking: () => {\n    hook(\"TFSTwitterEntityURL\", \"url\", self => enabled(\"blocktracking\") ? self.expandedURL() || undefined : undefined);\n    const unchanged = (self, orig, url) => enabled(\"blocktracking\") ? url : undefined;\n    hook(\"+T1TwitterClickIDHandler\", \"URLByAppendingTwitterClickIDIfNecessary:status:account:scribePage:scribeComponent:\", unchanged);\n    hook(\"T1UnifiedCardBrowserDestinationHandlerHelper\", \"urlByAppendingTwitterClickIDToUrl:scribeComponent:\", unchanged);\n    hook(\"T1UnifiedCardXLinkDestinationHandlerHelper\", \"urlByAppendingTwitterClickIDToUrl:scribeComponent:\", unchanged);\n    hook(\"TFNTwitterAdsTPMIdSyncManager\", \"createRedirectURLForURLIfNeeded:\", unchanged);\n    hook(\"+TUCJobDetailsComponentModel\", \"conditionallyApplyPromotedContentClickID:toDestination:\",\n      (self, orig, click, destination) => enabled(\"blocktracking\") ? destination : undefined);\n  },\n  striptracking: () => hookSharing(),\n  sharedomain: () => hookSharing(),\n  safari: () => hook(\"SFSafariViewController\", \"viewWillAppear:\", (self, orig) => {\n    const url = enabled(\"safari\") ? guard(\"Safari\", () => self.initialURL()) : null;\n    const address = url ? String(url.absoluteString()) : \"\";\n    if (!address || /(twitter|x)\\.com\\/(account|i\\/flow)\\//.test(address)) return orig();      // signing in stays in the app\n    cls(\"UIApplication\").sharedApplication().openURL_options_completionHandler_(url, {}, null);\n    self.dismissViewControllerAnimated_completion_(false, null);\n  }),\n  // Upstream always does this; here it is a setting. It only changes what the app believes, not what X's servers allow.\n  premium: () => hook(\"TFNTwitterAccount\", \"isSubscribedTo:\",\n    (self, orig, tier) => enabled(\"premium\") && [0, 7, 8].includes(tier) ? true : undefined),\n};\n\nconst once = {};\nfunction put(key, install) { if (!once[key]) { once[key] = true; install(); } }\nfunction hookInlineButtons() {\n  put(\"inline\", () => hook(\"+TTAStatusInlineActionsView\", \"_t1_inlineActionViewClassesForViewModel:options:displayType:account:\",\n    (self, orig) => {\n      const list = orig();\n      const gone = [[\"viewcount\", \"TTAStatusInlineAnalyticsButton\"], [\"bookmark\", \"TTAStatusInlineBookmarkButton\"],\n        [\"downvote\", \"TTAStatusInlineDownvoteButton\"]].filter(([key]) => enabled(key)).map(([, name]) => name);\n      if (!gone.length || !Array.isArray(list)) return;\n      const kept = list.filter(c => !gone.includes(String(c)));\n      return kept.length < list.length ? kept : undefined;\n    }));\n}\nfunction hookDoubleTap() {\n  put(\"doubletap hook\", () => hook(\"_TtC14T1TwitterSwift32ImmersiveDoubleTapLikePluginView\", \"handleDoubleTap:\", (self, orig) => {\n    if (enabled(\"doubletap\")) return;\n    if (!enabled(\"likeconfirm\") || confirmed(\"like twice \" + self, \"like\")) orig();\n  }));\n}\nfunction hookSharing() {\n  put(\"sharing\", () => {\n    hook(\"TFNTwitterStatus\", \"twitterURLForShareWithSParam:\", (self, orig) => cleaned(orig));\n    hook(\"+TFNTwitterStatus\", \"twitterURLForShareWithSParam:username:statusID:\", (self, orig) => cleaned(orig));\n    hook(\"TFSTwitterUserReference\", \"twitterURLForShare\", (self, orig) => cleaned(orig));\n    hook(\"TFSTwitterUserReference\", \"twitterURLForCopy\", (self, orig) => cleaned(orig));\n    hook(\"T1ActivityItemProvider\", \"_tfn_statusURLStringForActivityType:sParam:fallback:\", (self, orig) => cleaned(orig));\n    guard(\"copied links\", () => {                 // the pasteboard is of a private class: asked for while running\n      const board = String(cls(\"UIPasteboard\").generalPasteboard().class());\n      hook(board, \"setString:\", (self, orig, text) => {\n        const link = typeof text === \"string\" && POST_LINK.test(text) ? cleanShare(text) : text;\n        link === text ? orig() : orig(link);\n      });\n    });\n  });\n}\n\n// ---------------- feature switches ----------------\n// X reads these very often, and each read on the main thread goes through the script: scrolling can get slower, so\n// the whole group has a switch of its own. The table is upstream's FeatureSwitchRules.m: [setting, value, keys].\nconst SWITCHES = [\n  [\"customtimelines\", false, [\"hometimeline_pinned_tabs_topics_enabled\", \"hometimeline_pinned_tabs_generic_timelines_enabled\", \"hometimeline_pinned_tabs_sticky_warm_start_enabled\", \"super_follow_subscriptions_home_timeline_tab_sticky_enabled\", \"hometimeline_pinned_tabs_limit\", \"hometimeline_pinned_tabs_management_pinnedsection_inline_limit\", \"hometimeline_pinned_tabs_management_topics_inline_limit\", \"hometimeline_pinned_tabs_pinned_trailing_accessory_enabled\"]],\n  [\"autotranslate\", false, [\"grok_translations_post_auto_translation_is_enabled\", \"grok_translations_bio_auto_translation_is_enabled\", \"grok_translations_community_note_auto_translation_is_enabled\", \"grok_translations_notification_auto_translation_is_enabled\", \"grok_translations_immersive_auto_translate_is_enabled\"]],\n  [\"grokcreate\", 0, [\"grok_edit_with_grok_button_under_post_focal_enabled\", \"grok_edit_with_grok_button_under_post_preview_enabled\", \"ios_composer_grok_button_enabled\", \"grok_imagine_composer_enabled\", \"grok_composer_imagine_is_enabled\", \"grok_composer_attachment_imagine_menu_is_enabled\", \"grok_timeline_preview_imagine_menu_is_enabled\", \"grok_timeline_video_imagine_menu_is_enabled\", \"grok_timeline_slideshow_imagine_menu_is_enabled\", \"grok_ios_edit_photo_post_button_enabled\", \"grok_ios_imagine_cta_focal_enabled\", \"grok_ios_imagine_cta_reply_enabled\", \"grok_ios_imagine_cta_timeline_enabled\", \"grok_ios_imagine_cta_profile_enabled\", \"grok_immersive_create_own_button_enabled\"]],\n  [\"grokanalyze\", false, [\"grok_ios_author_view_analyze_button_via_backend_enabled\", \"ios_ui_inline_actions_grok_replaces_view_count_enabled\", \"grok_ios_profile_summary_enabled\", \"grok_ios_grok_bot_upsells_enabled\", \"grok_ios_grok_bot_sidebar_enabled\", \"grok_ios_grok_bot_home_header_enabled\", \"grok_ios_grok_bot_home_hero_enabled\", \"grok_ios_grok_bot_preset_enabled\", \"grok_ios_grok_bot_tab_icon_enabled\", \"xchat_ask_grok_enabled\", \"grok_explain_text_selection_ask_grok_enabled\"]],\n  [\"blocktracking\", false, [\"ad_formats_click_id_enabled\", \"wcl_unified_cards_likely_open_link_prefetch_enabled\"]],\n  [\"grokanalyze\", true, [\"post_about_hide_grok_pills_enabled\"]],\n  [\"articles\", 0, [\"articles_timeline_profile_tab_enabled\"]],\n  [\"highlights\", 0, [\"highlights_tweets_tab_ui_enabled\"]],\n  [\"replycontext\", 0, [\"ios_tweet_detail_conversation_context_removal_enabled\"]],\n  [\"carousel\", false, [\"ios_ui_multi_media_carousel_avatar_avoidance_enabled\", \"ios_ui_multi_media_carousel_enabled\", \"ios_ui_quote_tweet_multi_media_carousel_enabled\"]],\n  [\"captions\", false, [\"ios_tav_default_closed_captions_enabled\", \"ios_audio_transcription_subtitles_vod_enabled\"]],\n  [\"fastblock\", false, [\"ios_alert_block_user_enabled\", \"ios_alert_mute_user_enabled\"]],\n  [\"focus\", 315360000, [\"home_timeline_foreground_refresh_min_background_seconds\"]],\n  [\"immersivescroll\", -1, [\"immersive_video_auto_advance_duration_threshold\"]],\n  [\"downvote\", false, [\"conversational_replies_ios_downvote_enabled\"]],\n  [\"noads\", false, [\"ssp_ads_spotlight\", \"ssp_ads_spotlight_client_only_integration\", \"ssp_ads_spotlight_client_only_integration_preload\", \"ssp_ads_home_enabled\", \"ssp_ads_home_client_only_integration\", \"ssp_ads_profile\", \"ssp_ads_profile_client_only_integration_enabled\", \"ssp_ads_immersive\", \"ssp_ads_immersive_client_only_integration\", \"ssp_ads_tweet_details\", \"ssp_ads_tweet_details_client_only_integration\"]],\n  [\"whotofollow\", true, [\"wtf_device_follow_nudge_turn_off_reactive_blending_enabled\"]],\n  [\"upsells\", false, [\"ios_profile_analytics_upsell_enabled\", \"ios_profile_analytics_upsell_possible_enabled\", \"ios_profile_upgrade_upsell_enabled\", \"ios_profile_upgrade_upsell_swapper_enabled\", \"ios_profile_visitor_upsell_enabled\", \"subscriptions_upsells_get_verified_profile\", \"subscriptions_upsells_reply_boost_enabled\", \"subscriptions_upsells_reply_boost_popup_enabled\", \"subscriptions_upsells_post_analytics_enabled\", \"subscriptions_upsells_creator_support_post_conversation_enabled\", \"longform_notetweets_composer_upsell_enabled\", \"longform_notetweets_composer_auto_upsell_enabled\", \"subscriptions_cta_on_replies_enabled\", \"super_follow_upsell_sticky_button_enabled\", \"subscriptions_new_paywall_enabled\", \"subscriptions_offers_promotional_enabled\", \"subscriptions_gifting_premium_enabled\", \"subscriptions_gifting_premium_intro_copy_enabled\", \"subscriptions_ios_download_to_offline_upsell_enabled\", \"ios_notifications_blue_verified_introductory_offer_visible\", \"ios_notifications_blue_verified_introductory_offer_prefix_visible\", \"dash_items_download_grok_enabled\", \"ios_tweet_promote_button_enabled\", \"ios_tweet_promote_button_timeline_enabled\", \"ios_tweet_promote_button_in_tweet_composer_enabled\", \"ios_tweet_promote_button_in_overflow_menu_enabled\", \"ios_tweet_promote_button_in_focal_top_toolbar_enabled\", \"ios_tweet_promote_button_in_focal_bottom_toolbar_enabled\", \"ios_tweet_promote_button_in_focal_top_analytics_enabled\", \"ios_tweet_promote_button_in_post_analytics_enabled\", \"ios_tweet_promote_button_boost_again_in_top_toolbar_enabled\", \"ios_tweet_promote_button_sent_tweet_toast_enabled\", \"ios_tweet_promote_button_third_party_boost_enabled\", \"thirdparty_boost_author_view_button_enabled\"]]\n];\nconst rules = new Map();\nfor (const [setting, value, keys] of SWITCHES) for (const key of keys) {\n  if (!rules.has(key)) rules.set(key, []);\n  rules.get(key).push([setting, value]);\n}\nfunction override(key) {\n  if (!enabled(\"switches\") || typeof key !== \"string\") return undefined;\n  let list = rules.get(key);\n  if (!list && key.startsWith(\"ios_button_layout_fix\") && key.endsWith(\"_enabled\")) list = [[\"grokcreate\", false]];\n  if (list) for (const [setting, value] of list) if (enabled(setting)) return value;\n  return undefined;\n}\nfunction hookSwitches() {\n  const answer = convert => (self, orig, key) => { const value = override(key); return value === undefined ? undefined : convert(value); };\n  for (const c of [\"TFSFeatureSwitches\", \"TFSInstrumentedFeatureSwitches\"]) {\n    for (const sel of [\"boolForKey:\", \"unsafePeekBoolForKey:\"]) hook(c, sel, answer(Boolean));\n    for (const sel of [\"integerForKey:\", \"unsafePeekIntegerForKey:\", \"doubleForKey:\", \"unsafePeekDoubleForKey:\"]) hook(c, sel, answer(Number));\n    for (const sel of [\"numberForKey:\", \"rawValueForKey:\"]) hook(c, sel, answer(value => value));\n    hook(c, \"hasNonDefaultValueForKey:\", answer(() => true));\n  }\n}\n\n// ---------------- start, settings, switch ----------------\nfunction apply() {\n  applyAlways();\n  for (const key in HOOKS) if (enabled(key)) put(\"hook \" + key, HOOKS[key]);\n  if (enabled(\"switches\")) put(\"switches\", hookSwitches);\n  if (FILTERS.some(enabled)) put(\"timelines\", hookTimelines);\n}\napply();\nonPrefs(() => { apply(); if (once.timelines) filterScreen(); });\nonSwitch(() => { busy = false; took = false; armed = null; });\n\nguard(\"old downloads\", () => {\n  const names = files().contentsOfDirectoryAtPath_error_(temporary(), null) || [];\n  for (const file of names) if (String(file).startsWith(\"nfb_\")) files().removeItemAtPath_error_(temporary() + \"/\" + file, null);\n});\nif (once.timelines) filterScreen();\nlog(\"NeoFreeBird on iOS \" + device.system + \" ready\");\n"
+}
