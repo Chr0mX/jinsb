@@ -1,11 +1,11 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.12",
+  "version": "1.13",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
-  "description": "Keeps messages the sender deleted or edited, with their photos and videos. The two methods to switch off are set in the settings.",
+  "description": "Keeps messages the sender deleted or edited, with their photos and videos, and lets view-once photos and videos be opened again. The methods to switch off are set in the settings.",
   "prefs": [
     {
       "key": "keepdeleted",
@@ -54,6 +54,40 @@
     {
       "key": "editSelector",
       "title": "Edit: selector",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "viewagain",
+      "title": "View once: open photos and videos again",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "View once: nothing is set yet. Turn on \"Find the methods\" and read the Log tab: the lines for \"viewonce\", \"ephemeral\" and \"opened\" list the methods of WAMessage, WAChatStorage and WAChatSession (add other classes, e.g. the media item class, under \"Classes to look at\"). Put the method that marks a view-once message as opened into the first pair; it is turned into a method that does nothing. If the bubble still says opened, put the getter of the opened state into the second pair; it then answers 0. A getter whose 0 does not mean \"not opened\" would break the bubble: turn it off again. The sender may still be told the message was opened, and the media may already be gone from the phone: this package only stops the phone from marking it."
+    },
+    {
+      "key": "viewonceClass",
+      "title": "View once: class of the method that marks it opened",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "viewonceSelector",
+      "title": "View once: selector of that method",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "viewonceSeenClass",
+      "title": "View once: class of the \"already opened\" getter (optional)",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "viewonceSeenSelector",
+      "title": "View once: selector of that getter (optional)",
       "kind": "text",
       "default": ""
     },

@@ -7,6 +7,10 @@
 // and nothing shows yet that it is only used for messages from others, so it is expected to stop your own "delete for
 // everyone" from disappearing on your side too. The edit pair is empty: "Log the calls" (below) shows which methods run when
 // an edit arrives. Nothing here has been seen working on a device.
+// View once: two more methods of the same kind, both settings and both empty until they are read from the app's own method
+// list ("Find the methods" now also searches for viewonce, ephemeral and opened): the one that marks a view-once photo or video as
+// opened (turned into one that does nothing, so it is not consumed) and, if WhatsApp also keeps an "already opened" answer, the
+// getter of that answer (turned into one that answers 0, "not opened"). Nothing about them has been seen on a device.
 // always() works on every thread and costs nothing.
 
 const text = key => String(pref(key) || "").trim();
@@ -17,7 +21,7 @@ function once(line) { if (!said.has(line)) { said.add(line); log(line); } }
 // ---------------- reading the description of a class ----------------
 // The description of a big class is longer than a script can take over as text (it stays a reference in the app), so it is
 // searched there with plain string searches.
-const WORD_LIST = ["revok", "delet", "recall", "remov", "edit"];
+const WORD_LIST = ["revok", "delet", "recall", "remov", "edit", "viewonce", "ephemeral", "opened"];
 const PER_WORD = 40;
 const extraWords = () => text("extraWords").split(",").map(s => s.trim().toLowerCase()).filter(s => s);
 const sizeOf = description => typeof description === "string" ? description.length : Number(description.length());
@@ -66,7 +70,9 @@ function resolveSelector(spec, given) {
 }
 
 // ---------------- the two methods that are turned off ----------------
-const PARTS = [["keepdeleted", "revoke", "deleted messages"], ["keepedited", "edit", "edited messages"]];
+const PARTS = [["keepdeleted", "revoke", "deleted messages"], ["keepedited", "edit", "edited messages"],
+  ["viewagain", "viewonce", "view-once photos and videos (the method that marks them opened)"],
+  ["viewagain", "viewonceSeen", "view-once photos and videos (the answer \"already opened\", always 0)"]];
 const current = {};                              // part -> { at: "Class selector", selector, turn }
 function apply() {
   for (const [switchKey, part, what] of PARTS) {
@@ -126,7 +132,7 @@ let sequence = 0;
 const GETTER_LIKE = /^(is|has|can|should|current|contains|logging|resolved|was|will)[A-Z]/;
 function watch() {
   if (!enabled("trace")) return;
-  const words = ["revok", "edit"].concat(extraWords()), taken = new Set(Object.values(current).map(x => x.selector)), added = [];
+  const words = ["revok", "edit", "viewonce", "ephemeral"].concat(extraWords()), taken = new Set(Object.values(current).map(x => x.selector)), added = [];
   for (const name of probeNames()) {
     const c = cls(name);
     if (!c) { once("log the calls: the app has no class " + name); continue; }
@@ -247,8 +253,9 @@ function run() {
   try { watch(); } catch (e) { log("log the calls: " + e); }
 }
 log("status: deleted messages " + (enabled("keepdeleted") ? (text("revokeClass") && text("revokeSelector") ? "on, " + text("revokeClass") + " " + text("revokeSelector") : "on, method not set") : "off") +
-  "; edited messages " + (enabled("keepedited") ? (text("editClass") && text("editSelector") ? "on, " + text("editClass") + " " + text("editSelector") : "on, method not set") : "off"));
+  "; edited messages " + (enabled("keepedited") ? (text("editClass") && text("editSelector") ? "on, " + text("editClass") + " " + text("editSelector") : "on, method not set") : "off") +
+  "; view once again " + (enabled("viewagain") ? (text("viewonceClass") && text("viewonceSelector") ? "on, " + text("viewonceClass") + " " + text("viewonceSelector") + (text("viewonceSeenClass") && text("viewonceSeenSelector") ? " + " + text("viewonceSeenClass") + " " + text("viewonceSeenSelector") : "") : "on, method not set") : "off"));
 run();
 onPrefs(run);
-onSwitch(state => { for (const part in current) current[part].turn(state && enabled(part === "revoke" ? "keepdeleted" : "keepedited")); });
+onSwitch(state => { for (const [switchKey, part] of PARTS) if (current[part]) current[part].turn(state && enabled(switchKey)); });
 log("WhatsApp Keep on iOS " + device.system + " ready");

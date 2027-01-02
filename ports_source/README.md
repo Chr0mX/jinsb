@@ -11,7 +11,7 @@ In jinsb, add this address in the Sources tab, install the tweak, then choose th
 | BHTikTok++ | `com.ss.iphone.ugc.Ame` |
 | BHTikTok++ (musically) | `com.zhiliaoapp.musically` |
 | NeoFreeBird (turn X Lite off) | `com.atebits.Tweetie2` |
-| WhatsApp Keep (keeps deleted and edited messages; two method names still to fill in) | `net.whatsapp.WhatsApp` |
+| WhatsApp Keep (keeps deleted and edited messages, opens view-once photos and videos again; the method names still to fill in) | `net.whatsapp.WhatsApp` |
 | X Essentials: just no ads, no sponsored posts, video download, no sensitive warnings (use it or NeoFreeBird, not both) | `com.atebits.Tweetie2` |
 
 After a change, raise "version" in the `package.json` of the tweak (both TikTok ones share one script; X Essentials has its own) and rebuild:
@@ -101,6 +101,8 @@ calls": hooks that only pass the call on for the void methods with arguments tha
 classes. The engine then writes "first call of ..." (main thread) or "is also called on other threads" the first time each
 runs: delete and edit a message from another phone and read the order in the Log tab.
 
+1.13: view once. Two new pairs of settings, empty because no WhatsApp method list naming the view-once handling has been read yet: the method that marks a view-once photo or video as opened (turned into one that does nothing, so the message stays unopened and can be opened again) and, optionally, the getter of an "already opened" answer (turned into one that answers 0). "Find the methods" now also searches for `viewonce`, `ephemeral` and `opened`, and "Log the calls" also watches methods with `viewonce` or `ephemeral` in the name. Pick the method from the log of a device, as for the delete. Not known yet: whether the phone still has the media after the first opening, and whether the sender is told it was opened; the tweak does not touch either. Untested on a device.
+
 1.12: the 1.11 device test worked (the chat shows the new text with the old one under it), so "Edits: add the old text under the new one" is on by default and is no longer marked experimental.
 
 1.11: the 1.10 test showed `-[WAMessage setText:]` does not exist (the text is a Core Data property and the edit is merged in from a Core Data thread, so no setter runs on the main thread). The keeper now remembers each message's text the first time it sees the message (`setTextContainsURLs:` and `setShouldShowEditedIndicatorTransient:` run when a message loads or arrives). At the start of an edit the remembered text is the old one; when the edit is finished it is added under the new one. The log says whether a remembered text was found (`remembered text … DIFFERENT from now`). Messages never seen before the edit cannot be kept this way. Untested on a device.
@@ -127,6 +129,6 @@ while jinsb was not answering (the "[HOOK] the app had opened the gate" lines: k
 or it goes through a class that is not in "Classes to look at", or through a method that is called off the main thread and
 so only shows as "is also called on other threads".
 
-It does not mark kept messages as deleted, and it does nothing about one-time (view once) photos: the sender chose that they
-can be seen once and not kept, and this package leaves that choice alone. Turning a handler off can leave WhatsApp's own
+It does not mark kept messages as deleted. View once photos and videos are handled by the settings added in 1.13 (off until
+their two methods are filled in). Turning a handler off can leave WhatsApp's own
 state out of step with the server: try it on a chat that matters little.
