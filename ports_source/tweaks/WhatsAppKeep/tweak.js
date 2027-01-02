@@ -148,8 +148,43 @@ function watch() {
   if (added.length) log("log the calls: " + added.length + " methods now pass their calls through the script: " + added.join(" | "));
 }
 
+// ---------------- keeping the text of an edited message ----------------
+// Observed on iOS 27.0.1 in the log of an edit from another phone, on the message that is edited, in this order:
+//   setEditStanzaID:withTimestamp: -> setLatestEditServerDeliveryDate: -> setLatestEditStoreTimestampMicroseconds: ->
+//   setHasPendingEdit: -> setTextContainsURLs: (the new text is in place) -> removePendingEdit -> setHasPendingEdit:
+// No method that writes the text shows in WhatsApp's method list (WAMessage has no setText: there, it is probably a generated
+// property accessor), so the text is not switched off: it is read before the edit (at setEditStanzaID:) and, when the edit is
+// finished (removePendingEdit), the old text is put back after the new one. Untested on a device.
+const EDIT_NOTE = "\n\n\u270E before the edit: ";
+let pendingEdit = null, editHooks = false, editLogged = 0;
+const textOf = message => { try { const v = message.valueForKey_("text"); return v === null || v === undefined ? "" : String(v); } catch (e) { return null; } };
+function keepEditedText() {
+  if (editHooks || !enabled("editkeep")) return;
+  const one = (selector, fn) => { try { return !!hook("WAMessage", selector, fn); } catch (e) { log("keep edited text: " + selector + ": " + e); return false; } };
+  const a = one("setEditStanzaID:withTimestamp:", (self, orig) => {
+    if (enabled("editkeep")) { const before = textOf(self); pendingEdit = before === null ? null : { message: self, before }; }
+    return orig();
+  });
+  const b = one("removePendingEdit", (self, orig) => {
+    const result = orig();
+    const edit = pendingEdit; pendingEdit = null;
+    if (!edit || !enabled("editkeep")) return result;
+    try {
+      if (!edit.message.isEqual_(self)) return result;
+      const after = textOf(self);
+      if (after === null || !edit.before || after === edit.before || after.indexOf(EDIT_NOTE) >= 0) return result;
+      self.setValue_forKey_(after + EDIT_NOTE + edit.before, "text");
+      if (editLogged++ < 5) log("keep edited text: a message went from " + edit.before.length + " to " + after.length + " characters, the old text was added under it");
+    } catch (e) { once("keep edited text: " + e); }
+    return result;
+  });
+  editHooks = a && b;
+  log("keep edited text: " + (editHooks ? "watching -[WAMessage setEditStanzaID:withTimestamp:] and -[WAMessage removePendingEdit]" : "could not be set up, see above"));
+}
+
 function run() {
   apply();
+  keepEditedText();
   discover();
   try { watch(); } catch (e) { log("log the calls: " + e); }
 }

@@ -101,6 +101,13 @@ calls": hooks that only pass the call on for the void methods with arguments tha
 classes. The engine then writes "first call of ..." (main thread) or "is also called on other threads" the first time each
 runs: delete and edit a message from another phone and read the order in the Log tab.
 
+1.6: edits. The log of an edit from another phone (iOS 27.0.1) shows the order on the edited message: `setEditStanzaID:withTimestamp:`,
+`setLatestEditServerDeliveryDate:`, `setLatestEditStoreTimestampMicroseconds:`, `setHasPendingEdit:`, `setTextContainsURLs:` (the new text is in place),
+`removePendingEdit`. WhatsApp's method list has no text setter on `WAMessage` (only `setTextContainsURLs:`), so the edit cannot be switched off
+like the delete. The new setting "Edits: add the old text under the new one (experimental)" reads the text at `setEditStanzaID:` and writes the old
+text under the new one at `removePendingEdit`, through key-value coding on the message. Off by default; tested only against a mock of the script
+runtime, not on a device; it changes stored text, so try it in one chat first.
+
 1.5: "Log the calls" now also takes the setters and the methods that return a value (not the getters: names that begin with
 is, has, can, should, current ...) and numbers the first three calls of each as `call N: -[Class selector]`, so the order in
 which an edit goes through WhatsApp can be read. In the log of a test edit no edit method fired at all: either it arrived

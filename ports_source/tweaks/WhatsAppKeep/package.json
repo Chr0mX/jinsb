@@ -1,7 +1,7 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.5",
+  "version": "1.6",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
@@ -18,6 +18,16 @@
       "title": "Keep the original of edited messages",
       "kind": "switch",
       "default": true
+    },
+    {
+      "key": "editkeep",
+      "title": "Edits: add the old text under the new one (experimental)",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Edits: when someone edits a message, WhatsApp Keep reads the text before the edit and, once the edit is in, writes the old text under the new one in WhatsApp's own message record. It was built from the log of one edit and has not run on a device; it changes stored message text, so try it in one chat first. Switch it off before the message is edited again if you want the text left alone."
     },
     {
       "kind": "note",
