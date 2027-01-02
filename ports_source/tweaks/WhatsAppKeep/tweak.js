@@ -30,18 +30,29 @@ function apply() {
 }
 
 // ---------------- finding them ----------------
-// For each class named in the settings: the lines of its description that mention deleting, revoking, recalling, removing
-// or editing. The description of a big class is longer than a script can take over as text (it stays a reference in the app),
-// so it is searched inside the app: one regular expression takes out every other line, and only what is left comes back.
-// Every step writes a line, so that silence in the log means the script is not running at all.
-const WORDS = "revok|delet|recall|remov|edit";
-function matchingLines(description) {
-  if (typeof description === "string") return { size: description.length, lines: description.split("\n").filter(l => new RegExp(WORDS, "i").test(l)) };
-  const size = Number(description.length());
-  const rx = cls("NSRegularExpression").regularExpressionWithPattern_options_error_("^(?!.*(?:" + WORDS + ")).*(?:\\n|$)", 1 | 16, null);   // case blind, ^ and $ per line
-  let kept = rx.stringByReplacingMatchesInString_options_range_withTemplate_(description, 0, [0, size], "");
-  if (typeof kept !== "string") kept = kept.substringToIndex_(Math.min(Number(kept.length()), 8000));            // still too big to copy: only the start
-  return { size, lines: kept.split("\n") };
+// For each class named in the settings: what its description looks like (its first characters) and, for each of the words
+// revoke, delete, recall, remove and edit, the lines that contain it. The description of a big class is longer than a script
+// can take over as text (it stays a reference in the app), so it is searched there with plain string searches, one word after
+// the other. Every step writes a line, so that silence in the log means the script is not running at all.
+const WORD_LIST = ["revok", "delet", "recall", "remov", "edit"];
+const PER_WORD = 12;
+function linesAround(description, size, word) {            // up to PER_WORD lines that contain the word (case blind)
+  const lines = [];
+  if (typeof description === "string") {
+    for (const l of description.split("\n")) if (l.toLowerCase().includes(word)) { lines.push(l); if (lines.length >= PER_WORD) break; }
+    return lines;
+  }
+  for (let from = 0; from < size && lines.length < PER_WORD; ) {
+    const hit = description.rangeOfString_options_range_(word, 1, [from, size - from]);              // 1: ignore case
+    if (!hit || hit[0] >= size) break;                      // not found: NSNotFound is far above any length
+    const before = description.rangeOfString_options_range_("\n", 4, [0, hit[0]]);                  // 4: backwards
+    const start = before[0] >= size ? 0 : before[0] + 1;
+    const after = description.rangeOfString_options_range_("\n", 0, [hit[0], size - hit[0]]);
+    const end = after[0] >= size ? size : after[0];
+    lines.push(String(description.substringWithRange_([start, Math.max(1, Math.min(end - start, 300))])));
+    from = Math.max(end + 1, hit[0] + 1);
+  }
+  return lines;
 }
 function discover() {
   if (!enabled("discover")) return log("find the methods: off (turn it on in the settings)");
@@ -53,10 +64,15 @@ function discover() {
     try { c = cls(name); } catch (e) { c = null; }
     if (!c) { log("find the methods: the app has no class " + name); continue; }
     try {
-      const started = Date.now(), found = matchingLines(c._shortMethodDescription());
-      const lines = found.lines.map(l => l.trim()).filter(l => l).slice(0, 40).map(l => l.slice(0, 200));
-      log("find the methods: " + name + " (description of " + found.size + " characters, " + lines.length + (lines.length === 40 ? "+" : "") + " lines, " +
-        (Date.now() - started) + " ms) - " + (lines.length ? lines.join(" | ") : "nothing about deleting or editing"));
+      const started = Date.now(), description = c._shortMethodDescription();
+      const size = typeof description === "string" ? description.length : Number(description.length());
+      const head = typeof description === "string" ? description.slice(0, 300) : String(description.substringWithRange_([0, Math.min(300, size)]));
+      log("find the methods: " + name + ": description of " + size + " characters, it begins: " + head.replace(/\s+/g, " "));
+      for (const word of WORD_LIST) {
+        const lines = linesAround(description, size, word).map(l => l.trim().replace(/\s+/g, " ").slice(0, 200));
+        log("find the methods: " + name + ": \"" + word + "\" " + (lines.length ? "in " + lines.length + (lines.length >= PER_WORD ? "+" : "") + " lines - " + lines.join(" | ") : "not found"));
+      }
+      log("find the methods: " + name + ": " + (Date.now() - started) + " ms");
     } catch (e) { log("find the methods: " + name + ": " + e); }
   }
   log("find the methods: done");
