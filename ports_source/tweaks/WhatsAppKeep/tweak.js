@@ -163,6 +163,31 @@ function watch() {
   if (added.length) log("log the calls: " + added.length + " methods now pass their calls through the script: " + added.join(" | "));
 }
 
+
+// ---------------- 1.16: what the view-once bubble reads ----------------
+// Hooks that only pass the call on, for the answers of WAMessage that could make the bubble say "opened". Each writes
+// "vo: -[WAMessage selector] -> value" the first 4 times and every time the value differs from the last one it returned
+// (at most 80 lines in all), so that the flip at the first open can be read from the Log tab. Only main-thread calls are seen.
+const VO_GETTERS = ["isViewOnceOpened", "isViewOnceExpired", "isPastViewOnceWindow", "canOpenViewOnceMessages", "shouldExpireViewOnceContent", "viewOnceCount", "isViewOnce", "isMessageViewOnce"];
+function watchViewOnce() {
+  if (!enabled("trace")) return;
+  const taken = new Set(Object.values(current).flatMap(x => x.selectors)), last = {}, n = {}; let lines = 0;
+  for (const sel of VO_GETTERS) {
+    if (taken.has(sel)) { log("vo: " + sel + " is patched, not traced"); continue; }
+    try {
+      hook("WAMessage", sel, (self, orig) => {
+        const r = orig();
+        let v; try { v = r === null || r === undefined ? "nil" : String(r); } catch (e) { v = "?"; }
+        n[sel] = (n[sel] || 0) + 1;
+        if (lines < 80 && (n[sel] <= 4 || last[sel] !== v)) { lines++; log("vo: -[WAMessage " + sel + "] -> " + v + " (call " + n[sel] + ")"); }
+        last[sel] = v;
+        return r;
+      });
+    } catch (e) { log("vo: cannot trace " + sel + ": " + e); }
+  }
+  log("vo: tracing " + VO_GETTERS.filter(s => !taken.has(s)).join(", "));
+}
+
 // ---------------- keeping the text of an edited message ----------------
 // Observed on iOS 27.0.1 in the log of an edit from another phone, on the message that is edited, in this order:
 //   setEditStanzaID:withTimestamp: -> setLatestEditServerDeliveryDate: -> setLatestEditStoreTimestampMicroseconds: ->
@@ -258,6 +283,7 @@ function run() {
   keepEditedText();
   discover();
   try { watch(); } catch (e) { log("log the calls: " + e); }
+  try { watchViewOnce(); } catch (e) { log("vo: " + e); }
 }
 log("status: deleted messages " + (enabled("keepdeleted") ? (text("revokeClass") && text("revokeSelector") ? "on, " + text("revokeClass") + " " + text("revokeSelector") : "on, method not set") : "off") +
   "; edited messages " + (enabled("keepedited") ? (text("editClass") && text("editSelector") ? "on, " + text("editClass") + " " + text("editSelector") : "on, method not set") : "off") +

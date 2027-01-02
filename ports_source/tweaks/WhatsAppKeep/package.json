@@ -1,7 +1,7 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.15",
+  "version": "1.16",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
@@ -65,7 +65,7 @@
     },
     {
       "kind": "note",
-      "title": "View once: the defaults come from the method list and call log of WhatsApp on iOS 27.0.1. When a view-once photo or video is opened, WhatsApp calls WAMessage setViewOnceCount:, markViewOnceMessageExpiredIfPossible and setViewOnceMessageExpirationDate:postUpdateNotification:; those do nothing now, and isViewOnceOpened, isViewOnceExpired and isPastViewOnceWindow answer 0 (1.14 without the last method and getter still showed opened), so the message should look unopened and open again. Not tried on a device: if the bubble still says opened, send the Log tab. The sender may still be told the message was opened, and the photo or video may already be gone from the phone: this package only stops the phone from marking it. Clear the four fields to switch this off."
+      "title": "1.16 TRACING BUILD: the opening methods are still stopped, but the getters are NOT patched; they are traced instead (lines \"vo: ...\" in the Log tab; \"Log the calls\" must be on). Open a new view-once message, back out, open it again, then send the Log tab. View once: the defaults come from the method list and call log of WhatsApp on iOS 27.0.1. When a view-once photo or video is opened, WhatsApp calls WAMessage setViewOnceCount:, markViewOnceMessageExpiredIfPossible and setViewOnceMessageExpirationDate:postUpdateNotification:; those do nothing now, and isViewOnceOpened, isViewOnceExpired and isPastViewOnceWindow answer 0 (1.14 without the last method and getter still showed opened), so the message should look unopened and open again. Not tried on a device: if the bubble still says opened, send the Log tab. The sender may still be told the message was opened, and the photo or video may already be gone from the phone: this package only stops the phone from marking it. Clear the four fields to switch this off."
     },
     {
       "key": "viewonceClass",
@@ -89,7 +89,7 @@
       "key": "viewonceSeenSelector",
       "title": "View once: selectors of those getters (commas between)",
       "kind": "text",
-      "default": "isViewOnceOpened,isViewOnceExpired,isPastViewOnceWindow"
+      "default": ""
     },
     {
       "key": "discover",
