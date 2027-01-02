@@ -154,9 +154,11 @@ function watch() {
 // Observed on iOS 27.0.1 in the log of an edit from another phone, on the message that is edited, in this order:
 //   setEditStanzaID:withTimestamp: -> setLatestEditServerDeliveryDate: -> setLatestEditStoreTimestampMicroseconds: ->
 //   setHasPendingEdit: -> setTextContainsURLs: (the new text is in place) -> removePendingEdit -> setHasPendingEdit:
-// No method that writes the text shows in WhatsApp's method list (WAMessage has no setText: there, it is probably a generated
-// property accessor), so the text is not switched off: it is read before the edit (at setEditStanzaID:) and, when the edit is
-// finished (removePendingEdit), the old text is put back after the new one. Untested on a device.
+// Device tests (1.7 to 1.10): the new text is already in the message when setEditStanzaID: runs, and -[WAMessage setText:] does not
+// exist (the text is a Core Data property; the edit is applied on a Core Data thread and merged in, so no setter runs on the main
+// thread). So the text of each message is remembered the first time it is seen (when a message loads or arrives), and at the start
+// of an edit that remembered text is the OLD one; when the edit is finished (removePendingEdit) it is put back after the new one.
+// Untested on a device.
 const EDIT_NOTE = "\n\n\u270E before the edit: ";
 let pendingEdit = null, editHooks = false, editLogged = 0, readError = "";
 const textOf = (message, key) => { try { const v = message.valueForKey_(key || "text"); return v === null || v === undefined ? "" : String(v); } catch (e) { readError = String(e); return null; } };
@@ -167,15 +169,35 @@ function probeText(message) {
   try { const c = message.textForCopying_(false); out.push("copy=" + (c === null || c === undefined ? "null" : String(c).length + "c")); } catch (e) { out.push("copy=err"); }
   return out.join(" ");
 }
+let keyName = null, seenLogged = 0;
+const seen = new Map(), SEEN_MAX = 2000;
+const keyOf = message => {
+  for (const n of keyName ? [keyName] : ["stanzaID", "objectID"]) {
+    try { const v = message.valueForKey_(n); if (v !== null && v !== undefined) { const t = String(v); if (t && t.length < 400) { if (!keyName) log("keep edited text: messages are told apart by " + n); keyName = n; return n + ":" + t; } } } catch (e) { /* try the next key */ }
+  }
+  return null;
+};
+function remember(message) {
+  if (!enabled("editkeep")) return;
+  try {
+    const k = keyOf(message); if (!k || seen.has(k)) return;
+    const t = textOf(message); if (!t || t.length > 4000 || t.indexOf(EDIT_NOTE) >= 0) return;
+    if (seen.size >= SEEN_MAX) seen.delete(seen.keys().next().value);
+    seen.set(k, t);
+    if (seenLogged < 3) { seenLogged++; log("keep edited text: remembering message texts (" + seen.size + " so far)"); }
+  } catch (e) { /* remembering is best effort */ }
+}
 const describe = s => s === null ? "not readable (" + readError + ")" : s.length + " chars";
 function keepEditedText() {
   if (editHooks || !enabled("editkeep")) return;
   const one = (selector, fn) => { try { return !!hook("WAMessage", selector, fn); } catch (e) { log("keep edited text: " + selector + ": " + e); return false; } };
   const a = one("setEditStanzaID:withTimestamp:", (self, orig) => {
     if (enabled("editkeep")) {
-      const before = textOf(self), search = textOf(self, "textForSearchIndex");
-      pendingEdit = before === null ? null : { message: self, before, search: search, talk: editLogged < 6, looks: 0 };
-      if (editLogged < 6) log("keep edited text: an edit starts, text " + describe(before) + ", search text " + describe(search) + " | probe " + probeText(self));
+      let before = textOf(self); const search = textOf(self, "textForSearchIndex");
+      const key = keyOf(self), old = key ? seen.get(key) : undefined, now = before;
+      if (old && now !== null && old !== now) before = old;
+      pendingEdit = before === null ? null : { message: self, key, before, search: search, talk: editLogged < 6, looks: 0 };
+      if (editLogged < 6) log("keep edited text: an edit starts, text " + describe(now) + ", search text " + describe(search) + ", remembered text " + (old === undefined ? "none (" + seen.size + " remembered, key " + keyName + ")" : old.length + " chars, " + (old === now ? "same as now" : "DIFFERENT from now")));
     }
     return orig();
   });
@@ -185,6 +207,7 @@ function keepEditedText() {
   const keep = (self, edit, after, why) => {
     if (!edit.message.isEqual_(self) || after === null || !edit.before || after === edit.before || after.indexOf(EDIT_NOTE) >= 0) return false;
     self.setValue_forKey_(after + EDIT_NOTE + edit.before, "text");
+    if (edit.key) seen.set(edit.key, after);
     log("keep edited text: " + why + ": the old text was added under the new one");
     return true;
   };
@@ -209,27 +232,9 @@ function keepEditedText() {
     } catch (e) { once("keep edited text: " + e); }
     return result;
   });
-  // The 1.9 test showed the text already holds the NEW value when setEditStanzaID: runs (every probe read the same at the start and the
-  // end), so the old text has to be taken at the moment the text is written. The generated Core Data setter is hooked for that.
-  let writing = false, setTextLogged = 0;
-  one("setText:", (self, orig, value) => {
-    if (writing || !enabled("editkeep")) return orig();
-    let before = null, mine = false;
-    try { before = textOf(self); const f = self.valueForKey_("isFromMe"); mine = f === true || f === 1 || String(f) === "1"; } catch (e) { before = null; }
-    const result = orig();
-    try {
-      if (before && !mine) {
-        const after = textOf(self);
-        if (setTextLogged < 8) { setTextLogged++; log("keep edited text: the text was written, before " + describe(before) + ", after " + describe(after) + (after === before ? ", same" : ", CHANGED")); }
-        if (after !== null && after !== before && after.indexOf(EDIT_NOTE) < 0 && before.indexOf(EDIT_NOTE) < 0) {
-          writing = true;
-          try { self.setValue_forKey_(after + EDIT_NOTE + before, "text"); log("keep edited text: the old text was added under the new one (at the write)"); } finally { writing = false; }
-        }
-      }
-    } catch (e) { writing = false; once("keep edited text: " + e); }
-    return result;
-  });
-  one("setShouldShowEditedIndicatorTransient:", (self, orig) => { const r = orig(); look(self, "indicator refreshed"); return r; });
+  // The text of each message is remembered when it loads or arrives (first sight only, so an edit cannot overwrite it).
+  one("setTextContainsURLs:", (self, orig) => { remember(self); return orig(); });
+  one("setShouldShowEditedIndicatorTransient:", (self, orig) => { remember(self); const r = orig(); look(self, "indicator refreshed"); return r; });
   one("setHasPendingEdit:", (self, orig) => { const r = orig(); look(self, "flag set"); return r; });
   editHooks = a && b;
   log("keep edited text: " + (editHooks ? "watching -[WAMessage setEditStanzaID:withTimestamp:] and -[WAMessage removePendingEdit]" : "could not be set up, see above"));
