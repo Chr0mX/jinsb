@@ -60,11 +60,16 @@ uint64_t inj_there(uint64_t own) { uint64_t n, lo = cache_lo(&n), a = own & USTR
 uint64_t inj_here(uint64_t theirs) { uint64_t n, lo = cache_lo(&n), a = theirs - (uint64_t)inj_delta; return lo && a >= lo && a < lo + n ? a : 0; }
 uint64_t pump_own(const char *name) { return (uint64_t)dlsym(RTLD_DEFAULT, name) & USTRIP; }
 uint64_t pump_sym(const char *name) { return inj_there(pump_own(name)); }
+static NSMutableDictionary *g_fn_cache;
 uint64_t pump_fn(const char *name) {
-    static NSMutableDictionary *c; static dispatch_once_t once; dispatch_once(&once, ^{ c = [NSMutableDictionary dictionary]; });
-    static int64_t with; @synchronized (c) { if (with != inj_delta) { [c removeAllObjects]; with = inj_delta; } NSNumber *v = c[@(name)]; if (v) return v.unsignedLongLongValue;
+    static dispatch_once_t once; dispatch_once(&once, ^{ g_fn_cache = [NSMutableDictionary dictionary]; });
+    static int64_t with; @synchronized (g_fn_cache) { if (with != inj_delta) { [g_fn_cache removeAllObjects]; with = inj_delta; } NSNumber *v = g_fn_cache[@(name)]; if (v) return v.unsignedLongLongValue;
         uint64_t a = pump_sym(name); if (!a) { L(@"[PUMP] symbol %s not found", name); return 0; }
-        uint64_t s = g_pump_sign(a); c[@(name)] = @(s); return s; }
+        uint64_t s = g_pump_sign(a); g_fn_cache[@(name)] = @(s); return s; }
+}
+void pump_fn_reset(void) {
+    if (g_fn_cache) @synchronized (g_fn_cache) { [g_fn_cache removeAllObjects]; }
+    inj_delta = 0; g_pump_idle = NULL; g_pump_is_tweak_thread = NULL; g_pump_sign = NULL;
 }
 // ___invoking___ is not exported: it is the BL target inside -[NSInvocation invokeUsingIMP:] that starts with
 // pacibsp ... str x1, [sp]
@@ -78,10 +83,17 @@ uint64_t pump_invoking(void) {
 }
 
 int pump_local_create(Pump *p, const char *path, const char *name) {
-    memset(p, 0, sizeof *p); strlcpy(p->path, path, sizeof p->path); p->name = name; pthread_mutex_init(&p->lock, NULL); p->scratch = PUMP_SCRATCH;
+    memset(p, 0, sizeof *p); p->fd = -1; strlcpy(p->path, path, sizeof p->path); p->name = name; pthread_mutex_init(&p->lock, NULL); p->scratch = PUMP_SCRATCH;
     unlink(path); p->fd = open(path, O_RDWR | O_CREAT, 0666); if (p->fd < 0) { L(@"[PUMP] cannot create %s: errno %d", path, errno); return -1; }
     if (ftruncate(p->fd, PUMP_SIZE + PUMP_EXTRA)) return -1; fchmod(p->fd, 0666); p->end = PUMP_SIZE + PUMP_EXTRA;
     p->L = mmap(NULL, PUMP_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, p->fd, 0); return p->L == MAP_FAILED ? -1 : 0;
+}
+void pump_reset(Pump *p) {
+    if (!p) return;
+    if (p->L && p->L != MAP_FAILED) munmap(p->L, PUMP_SIZE);
+    if (p->fd >= 0 && (p->L || p->path[0])) close(p->fd);
+    if (p->path[0]) unlink(p->path);
+    memset(p, 0, sizeof *p); p->fd = -1;
 }
 void *pump_scratch(Pump *p, size_t n, uint64_t *t) {
     n = (n + 15) & ~15ull; if (p->scratch + n > PUMP_SIZE - 0x100) p->scratch = PUMP_SCRATCH;
@@ -202,6 +214,9 @@ int pump_run(Pump *p, int n, int timeout_ms) {
     // expected soon - no watching at all and long naps, so that an idle SpringBoard costs this app next to nothing.
     // The first hook after such a pause is noticed up to 3 ms late; the turns after it are watched again.
     uint64_t t0 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), now = t0, watch = p->patient ? 0 : 400000; unsigned spins = 0, patient = p->patient;
+#ifndef RL_APP_ENGINE
+    uint64_t looked = 0;
+#endif
     while (*last == SENT) {
         if (idle) idle();
         if ((++spins & 31) && now - t0 < watch) { __asm__ volatile("yield"); continue; }
@@ -215,6 +230,10 @@ int pump_run(Pump *p, int n, int timeout_ms) {
         }
 #ifdef RL_APP_ENGINE        // the app may be asleep in the background: a turn waits until it runs again, or has ended
         if (now - t0 > 1000000000ull) { extern int inj_target_alive(void); if (!inj_target_alive()) return -1; if (!slept) usleep(now - t0 > 10000000000ull ? 20000 : 2000); continue; }
+#else       // SpringBoard ended during this call: no use in waiting for the time limit. (Once: the calls after it wait as before, else every timer would fail many times a minute.)
+        extern Pump g_pumpA; extern uint64_t g_inj_sbpid; static uint64_t ended;
+        if (p == &g_pumpA && now - t0 > 1000000000ull && now - looked > 200000000ull && ended != g_inj_sbpid) { extern int inj_target_alive(void); looked = now;
+            if (!inj_target_alive()) { ended = g_inj_sbpid; L(@"[PUMP] %s: SpringBoard has ended", p->name); return -1; } }
 #endif
         if (now - t0 > (uint64_t)timeout_ms * 1000000ull) { L(@"[PUMP] %s: no answer within %d ms", p->name, timeout_ms); return -1; }
         if (!slept) usleep(word && *word != SENT ? 50 : patient >= 5 ? 3000 : patient ? 1000 : now - t0 < 20000000 ? 50 : 500);
