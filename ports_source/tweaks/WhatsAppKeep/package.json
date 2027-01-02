@@ -1,7 +1,7 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.16",
+  "version": "1.17",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
@@ -65,7 +65,7 @@
     },
     {
       "kind": "note",
-      "title": "1.16 TRACING BUILD: the opening methods are still stopped, but the getters are NOT patched; they are traced instead (lines \"vo: ...\" in the Log tab; \"Log the calls\" must be on). Open a new view-once message, back out, open it again, then send the Log tab. View once: the defaults come from the method list and call log of WhatsApp on iOS 27.0.1. When a view-once photo or video is opened, WhatsApp calls WAMessage setViewOnceCount:, markViewOnceMessageExpiredIfPossible and setViewOnceMessageExpirationDate:postUpdateNotification:; those do nothing now, and isViewOnceOpened, isViewOnceExpired and isPastViewOnceWindow answer 0 (1.14 without the last method and getter still showed opened), so the message should look unopened and open again. Not tried on a device: if the bubble still says opened, send the Log tab. The sender may still be told the message was opened, and the photo or video may already be gone from the phone: this package only stops the phone from marking it. Clear the four fields to switch this off."
+      "title": "1.17 TRACING BUILD (per message). Test with the switch \"View once: open photos and videos again\" OFF and \"Log the calls\" ON, on a message you do not mind losing: 1) reinject WhatsApp and wait for the chat to load; 2) open a NEW view-once message once and go back; 3) BEFORE leaving WhatsApp, switch to jinsb and toggle any WhatsApp Keep switch so the log is written; 4) send the Log tab. Lines look like \"vo: 12.3s ab12cd34 isViewOnceOpened false -> true\": the message is named by the end of its stanzaID, so the flip of ONE message can be read, and the call lines of the methods that mark a message opened (markViewOnceMessageExpiredIfPossible, setViewOnceMessageExpirationDate:postUpdateNotification:, setViewOnceCount:) appear between them if they run at the open. With the switch ON those three methods do nothing and are not traced. The sender may still be told the message was opened, and the photo or video may already be gone from the phone: this package only stops the phone from marking it."
     },
     {
       "key": "viewonceClass",

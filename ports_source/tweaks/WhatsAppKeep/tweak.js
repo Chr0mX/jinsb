@@ -164,28 +164,39 @@ function watch() {
 }
 
 
-// ---------------- 1.16: what the view-once bubble reads ----------------
-// Hooks that only pass the call on, for the answers of WAMessage that could make the bubble say "opened". Each writes
-// "vo: -[WAMessage selector] -> value" the first 4 times and every time the value differs from the last one it returned
-// (at most 80 lines in all), so that the flip at the first open can be read from the Log tab. Only main-thread calls are seen.
-const VO_GETTERS = ["isViewOnceOpened", "isViewOnceExpired", "isPastViewOnceWindow", "canOpenViewOnceMessages", "shouldExpireViewOnceContent", "viewOnceCount", "isViewOnce", "isMessageViewOnce"];
+// ---------------- 1.17: which message the view-once answers belong to ----------------
+// Hooks that only pass the call on, for the answers of WAMessage that could make the bubble say "opened". 1.16 compared each
+// answer with the last one of ANY message, so the lines flipped between messages and said nothing about one message. Now every
+// line names the message (the last 8 characters of its stanzaID, read the way the edit code reads it) and is written the first
+// time that message gives that answer and whenever its answer changes: "vo: <seconds> <message> isViewOnceOpened false -> true".
+// isViewOnce and isMessageViewOnce are counted only (they are called thousands of times). Only main-thread calls are seen.
+// Lines stop after 150. Untested on a device.
+const VO_KEYED = ["isViewOnceOpened", "isViewOnceExpired", "isPastViewOnceWindow", "canOpenViewOnceMessages", "shouldExpireViewOnceContent", "viewOnceCount"];
+const VO_COUNTED = ["isViewOnce", "isMessageViewOnce"];
 function watchViewOnce() {
   if (!enabled("trace")) return;
-  const taken = new Set(Object.values(current).flatMap(x => x.selectors)), last = {}, n = {}; let lines = 0;
-  for (const sel of VO_GETTERS) {
+  const taken = new Set(Object.values(current).flatMap(x => x.selectors)), started = Date.now(), per = new Map(), counts = {}; let lines = 0;
+  const say = text => { if (lines < 150) { lines++; log("vo: " + ((Date.now() - started) / 1000).toFixed(1) + "s " + text); } };
+  const short = self => { const k = keyOf(self); return k ? k.slice(-8) : "?"; };
+  for (const sel of VO_KEYED) {
     if (taken.has(sel)) { log("vo: " + sel + " is patched, not traced"); continue; }
     try {
       hook("WAMessage", sel, (self, orig) => {
         const r = orig();
-        let v; try { v = r === null || r === undefined ? "nil" : String(r); } catch (e) { v = "?"; }
-        n[sel] = (n[sel] || 0) + 1;
-        if (lines < 80 && (n[sel] <= 4 || last[sel] !== v)) { lines++; log("vo: -[WAMessage " + sel + "] -> " + v + " (call " + n[sel] + ")"); }
-        last[sel] = v;
+        try {
+          const v = r === null || r === undefined ? "nil" : String(r), id = short(self), pk = id + " " + sel, old = per.get(pk);
+          if (old === undefined) { if (per.size < 3000) { per.set(pk, v); say(id + " " + sel + " " + v + " (first)"); } }
+          else if (old !== v) { per.set(pk, v); say(id + " " + sel + " " + old + " -> " + v); }
+        } catch (e) { /* tracing is best effort */ }
         return r;
       });
     } catch (e) { log("vo: cannot trace " + sel + ": " + e); }
   }
-  log("vo: tracing " + VO_GETTERS.filter(s => !taken.has(s)).join(", "));
+  for (const sel of VO_COUNTED) {
+    if (taken.has(sel)) continue;
+    try { hook("WAMessage", sel, (self, orig) => { counts[sel] = (counts[sel] || 0) + 1; return orig(); }); } catch (e) { log("vo: cannot count " + sel + ": " + e); }
+  }
+  log("vo: tracing per message " + VO_KEYED.filter(s => !taken.has(s)).join(", "));
 }
 
 // ---------------- keeping the text of an edited message ----------------
