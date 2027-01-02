@@ -11,6 +11,7 @@ In jinsb, add this address in the Sources tab, install the tweak, then choose th
 | BHTikTok++ | `com.ss.iphone.ugc.Ame` |
 | BHTikTok++ (musically) | `com.zhiliaoapp.musically` |
 | NeoFreeBird (turn X Lite off) | `com.atebits.Tweetie2` |
+| WhatsApp Keep (keeps deleted and edited messages; two method names still to fill in) | `net.whatsapp.WhatsApp` |
 | X Essentials: just no ads, no sponsored posts, video download, no sensitive warnings (use it or NeoFreeBird, not both) | `com.atebits.Tweetie2` |
 
 After a change, raise "version" in the `package.json` of the tweak (both TikTok ones share one script; X Essentials has its own) and rebuild:
@@ -74,3 +75,25 @@ inside the full screen video feed are not covered. Not tried on a device.
 The post behind a download is read from the model's `status` getter; when a model has none, the log lists its methods that
 mention status, entities or media (once per class), so the right one can be added. 1.1 of X Essentials and NeoFreeBird
 no longer dump an object's ivars (upstream reads an ivar named `status`): that call prints every value and can be heavy.
+
+## WhatsApp Keep
+
+Keeps messages the sender deleted or edited, with their photos and videos, by turning WhatsApp's own "apply a delete for
+everyone" and "apply an edit" methods into methods that do nothing (`always()`). Not tried on a device.
+
+**The two method names are not in this package.** None came with the request and WhatsApp's names change between its
+versions, so the settings hold a class and a selector for each, and a part with an empty pair does nothing (the log says so).
+To find them:
+
+1. In the settings turn on "Find the methods", and in "Classes to look at" list classes you suspect. The default names are
+   guesses only. Inject, open the Log tab: for every class that exists the log lists its methods about deleting, revoking,
+   removing or editing, or says the class does not exist.
+2. To look wider, launch jinsb with `inject cmd`, write `enter net.whatsapp.WhatsApp` and then `app cls("Name")._shortMethodDescription()`
+   into `Documents/rl_cmd.txt` (see `source_template/README.md`). The class that handles the incoming "revoke" message of a
+   chat is the one to look for; delete a message on the other phone while `apphooks` is on to see which hooks fire.
+3. Type the class (`+Name` for a class method) and the selector with its colons into the settings. A wrong pair does
+   nothing or is reported; a right one keeps the message. Check with a chat that matters little first: turning a handler off
+   can leave WhatsApp's own state out of step with the server.
+
+It does not mark kept messages as deleted, and it does nothing about one-time (view once) photos: the sender chose that they
+can be seen once and not kept, and this package leaves that choice alone.

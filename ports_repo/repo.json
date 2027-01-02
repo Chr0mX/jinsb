@@ -1,6 +1,6 @@
 {
  "name": "jinsb ports",
- "description": "BHTikTok++, NeoFreeBird and X Essentials, ported to jinsb.",
+ "description": "BHTikTok++, NeoFreeBird, X Essentials and WhatsApp Keep, ported to jinsb.",
  "packages": [
   {
    "id": "com.raulsaeed.bhtiktok",
@@ -34,6 +34,17 @@
    "app": "com.atebits.Tweetie2",
    "file": "packages/com.neofreebird.app-1.1.json",
    "sha256": "45902a6c7454b3d5e63888ab9b1f1a038ca7f71e874440da75f04803cec6d64e"
+  },
+  {
+   "id": "com.jinsb.whatsappkeep",
+   "name": "WhatsApp Keep",
+   "version": "1.0",
+   "author": "jinsb ports",
+   "description": "Keeps messages the sender deleted or edited, with their photos and videos. The two methods to switch off are set in the settings.",
+   "section": "Apps",
+   "app": "net.whatsapp.WhatsApp",
+   "file": "packages/com.jinsb.whatsappkeep-1.0.json",
+   "sha256": "e4dc69ab33c4b66f70378639d4f85b2f5be5b7d1ce1177647e2d14a307b1cfef"
   },
   {
    "id": "com.jinsb.xessentials",

@@ -1,0 +1,67 @@
+{
+  "id": "com.jinsb.whatsappkeep",
+  "name": "WhatsApp Keep",
+  "version": "1.0",
+  "author": "jinsb ports",
+  "section": "Apps",
+  "app": "net.whatsapp.WhatsApp",
+  "description": "Keeps messages the sender deleted or edited, with their photos and videos. The two methods to switch off are set in the settings.",
+  "prefs": [
+    {
+      "key": "keepdeleted",
+      "title": "Keep messages the sender deleted",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "keepedited",
+      "title": "Keep the original of edited messages",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "The two methods below are not known yet: until both fields of a pair are filled in, that part does nothing. Turn on \"Find the methods\", inject, and read the Log tab."
+    },
+    {
+      "key": "revokeClass",
+      "title": "Delete for everyone: class (\"+Name\" for a class method)",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "revokeSelector",
+      "title": "Delete for everyone: selector, with its colons",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "editClass",
+      "title": "Edit: class",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "editSelector",
+      "title": "Edit: selector, with its colons",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "discover",
+      "title": "Find the methods (writes candidates to the log)",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "probes",
+      "title": "Classes to look at (comma-separated; these default names are guesses, not confirmed)",
+      "kind": "text",
+      "default": "WAMessage,WAChatStorage,WAChatSession"
+    },
+    {
+      "kind": "note",
+      "title": "Doing nothing on the delete or edit handler can leave WhatsApp's own state out of step with the server; keep the fields empty if chats misbehave."
+    }
+  ]
+}
