@@ -1,7 +1,7 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.13",
+  "version": "1.14",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
@@ -65,31 +65,31 @@
     },
     {
       "kind": "note",
-      "title": "View once: nothing is set yet. Turn on \"Find the methods\" and read the Log tab: the lines for \"viewonce\", \"ephemeral\" and \"opened\" list the methods of WAMessage, WAChatStorage and WAChatSession (add other classes, e.g. the media item class, under \"Classes to look at\"). Put the method that marks a view-once message as opened into the first pair; it is turned into a method that does nothing. If the bubble still says opened, put the getter of the opened state into the second pair; it then answers 0. A getter whose 0 does not mean \"not opened\" would break the bubble: turn it off again. The sender may still be told the message was opened, and the media may already be gone from the phone: this package only stops the phone from marking it."
+      "title": "View once: the defaults come from the method list and call log of WhatsApp on iOS 27.0.1. When a view-once photo or video is opened, WhatsApp calls WAMessage setViewOnceCount: and markViewOnceMessageExpiredIfPossible; those two do nothing now, and isViewOnceOpened and isViewOnceExpired answer 0, so the message should look unopened and open again. Not tried on a device: if the bubble still says opened, or nothing changes, add isPastViewOnceWindow to the getters and send the Log tab. The sender may still be told the message was opened, and the photo or video may already be gone from the phone: this package only stops the phone from marking it. Clear the four fields to switch this off."
     },
     {
       "key": "viewonceClass",
-      "title": "View once: class of the method that marks it opened",
+      "title": "View once: class of the methods that mark it opened",
       "kind": "text",
-      "default": ""
+      "default": "WAMessage"
     },
     {
       "key": "viewonceSelector",
-      "title": "View once: selector of that method",
+      "title": "View once: selectors of those methods (commas between)",
       "kind": "text",
-      "default": ""
+      "default": "markViewOnceMessageExpiredIfPossible,setViewOnceCount:"
     },
     {
       "key": "viewonceSeenClass",
-      "title": "View once: class of the \"already opened\" getter (optional)",
+      "title": "View once: class of the \"opened\" and \"expired\" getters",
       "kind": "text",
-      "default": ""
+      "default": "WAMessage"
     },
     {
       "key": "viewonceSeenSelector",
-      "title": "View once: selector of that getter (optional)",
+      "title": "View once: selectors of those getters (commas between)",
       "kind": "text",
-      "default": ""
+      "default": "isViewOnceOpened,isViewOnceExpired"
     },
     {
       "key": "discover",

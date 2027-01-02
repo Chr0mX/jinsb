@@ -7,10 +7,11 @@
 // and nothing shows yet that it is only used for messages from others, so it is expected to stop your own "delete for
 // everyone" from disappearing on your side too. The edit pair is empty: "Log the calls" (below) shows which methods run when
 // an edit arrives. Nothing here has been seen working on a device.
-// View once: two more methods of the same kind, both settings and both empty until they are read from the app's own method
-// list ("Find the methods" now also searches for viewonce, ephemeral and opened): the one that marks a view-once photo or video as
-// opened (turned into one that does nothing, so it is not consumed) and, if WhatsApp also keeps an "already opened" answer, the
-// getter of that answer (turned into one that answers 0, "not opened"). Nothing about them has been seen on a device.
+// View once: two more lists of methods (a selector field may hold several, separated by commas). The defaults come from the method
+// list and the call log of a real WhatsApp (iOS 27.0.1, 1.13 test): WAMessage markViewOnceMessageExpiredIfPossible and setViewOnceCount:
+// ran in that order, just before the expiration date was set again, and are turned into methods that do nothing; WAMessage
+// isViewOnceOpened and isViewOnceExpired are getters that are made to answer 0. Which of them the chat bubble really uses, and
+// whether WhatsApp has already deleted the media, has not been seen on a device.
 // always() works on every thread and costs nothing.
 
 const text = key => String(pref(key) || "").trim();
@@ -21,7 +22,7 @@ function once(line) { if (!said.has(line)) { said.add(line); log(line); } }
 // ---------------- reading the description of a class ----------------
 // The description of a big class is longer than a script can take over as text (it stays a reference in the app), so it is
 // searched there with plain string searches.
-const WORD_LIST = ["revok", "delet", "recall", "remov", "edit", "viewonce", "ephemeral", "opened"];
+const WORD_LIST = ["revok", "delet", "recall", "remov", "edit", "viewonce", "opened"];
 const PER_WORD = 40;
 const extraWords = () => text("extraWords").split(",").map(s => s.trim().toLowerCase()).filter(s => s);
 const sizeOf = description => typeof description === "string" ? description.length : Number(description.length());
@@ -71,8 +72,8 @@ function resolveSelector(spec, given) {
 
 // ---------------- the two methods that are turned off ----------------
 const PARTS = [["keepdeleted", "revoke", "deleted messages"], ["keepedited", "edit", "edited messages"],
-  ["viewagain", "viewonce", "view-once photos and videos (the method that marks them opened)"],
-  ["viewagain", "viewonceSeen", "view-once photos and videos (the answer \"already opened\", always 0)"]];
+  ["viewagain", "viewonce", "view-once photos and videos (the methods that mark them opened)"],
+  ["viewagain", "viewonceSeen", "view-once photos and videos (the answers \"opened\" and \"expired\", always 0)"]];
 const current = {};                              // part -> { at: "Class selector", selector, turn }
 function apply() {
   for (const [switchKey, part, what] of PARTS) {
@@ -82,12 +83,18 @@ function apply() {
     if (have && have.at !== at) { have.turn(false); delete current[part]; }         // another method was chosen: the old one is given back
     if (current[part]) current[part].turn(want);
     else if (want) {
-      let found = { selector: given, options: [] };
-      try { found = resolveSelector(spec, given); } catch (e) { once("keeping " + what + ": the selector could not be completed (" + e + "), " + given + " is used as typed"); }
-      if (found.note) once("keeping " + what + ": " + found.note);
-      if (found.options.length > 1) once("keeping " + what + ": " + given + " matches " + found.options.length + " methods, the first is used: " + found.options.join(" | "));
-      current[part] = { at, selector: found.selector, turn: always(spec, found.selector, 0) };   // "+Class" for a class method; a method that does not exist is reported by always()
-      log("keeping " + what + ": " + (spec.startsWith("+") ? "+" : "-") + "[" + split(spec).name + " " + found.selector + "] does nothing now");
+      const turns = [], chosen = [];
+      for (const one of given.split(",").map(x => x.trim()).filter(x => x)) {
+        let found = { selector: one, options: [] };
+        try { found = resolveSelector(spec, one); } catch (e) { once("keeping " + what + ": the selector could not be completed (" + e + "), " + one + " is used as typed"); }
+        if (found.note) once("keeping " + what + ": " + found.note);
+        if (found.options.length > 1) once("keeping " + what + ": " + one + " matches " + found.options.length + " methods, the first is used: " + found.options.join(" | "));
+        const turn = always(spec, found.selector, 0);      // "+Class" for a class method; a method that does not exist is reported by always()
+        turns.push(typeof turn === "function" ? turn : () => {});
+        chosen.push(found.selector);
+        log("keeping " + what + ": " + (spec.startsWith("+") ? "+" : "-") + "[" + split(spec).name + " " + found.selector + "] does nothing now");
+      }
+      current[part] = { at, selectors: chosen, turn: on => turns.forEach(t => t(on)) };
     } else if (enabled(switchKey)) once("keeping " + what + ": not set yet - fill in " + part + "Class and " + part + "Selector in the settings");
   }
 }
@@ -127,12 +134,12 @@ function discover() {
 // (main thread) or "is also called on other threads". Only calls on the app's main thread reach the script. A method with
 // more than six arguments cannot be hooked; the engine says so. Keep jinsb open on the screen while you try it: when jinsb
 // stops answering for a while, the app opens the gate (a "[HOOK] the app had opened the gate" line) and nothing is seen.
-const watched = new Set(), MAX_WATCHED = 80, hits = {};
+const watched = new Set(), MAX_WATCHED = 100, hits = {};
 let sequence = 0;
 const GETTER_LIKE = /^(is|has|can|should|current|contains|logging|resolved|was|will)[A-Z]/;
 function watch() {
   if (!enabled("trace")) return;
-  const words = ["revok", "edit", "viewonce", "ephemeral"].concat(extraWords()), taken = new Set(Object.values(current).map(x => x.selector)), added = [];
+  const words = ["revok", "edit", "viewonce"].concat(extraWords()), taken = new Set(Object.values(current).flatMap(x => x.selectors)), added = [];
   for (const name of probeNames()) {
     const c = cls(name);
     if (!c) { once("log the calls: the app has no class " + name); continue; }
