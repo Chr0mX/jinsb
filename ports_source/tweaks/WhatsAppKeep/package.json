@@ -1,7 +1,7 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.0",
+  "version": "1.1",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
@@ -57,7 +57,7 @@
       "key": "probes",
       "title": "Classes to look at (comma-separated; these default names are guesses, not confirmed)",
       "kind": "text",
-      "default": "WAMessage,WAChatStorage,WAChatSession"
+      "default": "WAMessage,WAChatStorage,WAChatSession,WAMediaItem,WAMessageInfo"
     },
     {
       "kind": "note",

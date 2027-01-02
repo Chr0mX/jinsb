@@ -38,13 +38,13 @@
   {
    "id": "com.jinsb.whatsappkeep",
    "name": "WhatsApp Keep",
-   "version": "1.0",
+   "version": "1.1",
    "author": "jinsb ports",
    "description": "Keeps messages the sender deleted or edited, with their photos and videos. The two methods to switch off are set in the settings.",
    "section": "Apps",
    "app": "net.whatsapp.WhatsApp",
-   "file": "packages/com.jinsb.whatsappkeep-1.0.json",
-   "sha256": "e4dc69ab33c4b66f70378639d4f85b2f5be5b7d1ce1177647e2d14a307b1cfef"
+   "file": "packages/com.jinsb.whatsappkeep-1.1.json",
+   "sha256": "81a9aa720f5622046f2bcb251f9be0ac3031c45525380b97f9862f68070b063c"
   },
   {
    "id": "com.jinsb.xessentials",
