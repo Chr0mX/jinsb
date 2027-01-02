@@ -134,6 +134,7 @@ function watch() {
     for (const word of words) for (const line of linesContaining(description, size, word, 120, 1500)) {
       const m = parseMethod(line);
       if (!m || !(m.ret === "void" || m.selector.includes(":")) || GETTER_LIKE.test(m.selector) || taken.has(m.selector)) continue;
+      if (/^rl_orig_/.test(m.selector) || (editHooks && name === "WAMessage" && m.kind === "-" && (m.selector === "setEditStanzaID:withTimestamp:" || m.selector === "removePendingEdit"))) continue;
       const key = m.kind + name + " " + m.selector;
       if (watched.has(key)) continue;
       if (watched.size >= MAX_WATCHED) { once("log the calls: the limit of " + MAX_WATCHED + " methods is reached"); return; }
@@ -156,13 +157,18 @@ function watch() {
 // property accessor), so the text is not switched off: it is read before the edit (at setEditStanzaID:) and, when the edit is
 // finished (removePendingEdit), the old text is put back after the new one. Untested on a device.
 const EDIT_NOTE = "\n\n\u270E before the edit: ";
-let pendingEdit = null, editHooks = false, editLogged = 0;
-const textOf = message => { try { const v = message.valueForKey_("text"); return v === null || v === undefined ? "" : String(v); } catch (e) { return null; } };
+let pendingEdit = null, editHooks = false, editLogged = 0, readError = "";
+const textOf = (message, key) => { try { const v = message.valueForKey_(key || "text"); return v === null || v === undefined ? "" : String(v); } catch (e) { readError = String(e); return null; } };
+const describe = s => s === null ? "not readable (" + readError + ")" : s.length + " chars";
 function keepEditedText() {
   if (editHooks || !enabled("editkeep")) return;
   const one = (selector, fn) => { try { return !!hook("WAMessage", selector, fn); } catch (e) { log("keep edited text: " + selector + ": " + e); return false; } };
   const a = one("setEditStanzaID:withTimestamp:", (self, orig) => {
-    if (enabled("editkeep")) { const before = textOf(self); pendingEdit = before === null ? null : { message: self, before }; }
+    if (enabled("editkeep")) {
+      const before = textOf(self), search = textOf(self, "textForSearchIndex");
+      pendingEdit = before === null ? null : { message: self, before, talk: editLogged < 6 };
+      if (editLogged < 6) log("keep edited text: an edit starts, text " + describe(before) + ", search text " + describe(search));
+    }
     return orig();
   });
   const b = one("removePendingEdit", (self, orig) => {
@@ -170,11 +176,11 @@ function keepEditedText() {
     const edit = pendingEdit; pendingEdit = null;
     if (!edit || !enabled("editkeep")) return result;
     try {
-      if (!edit.message.isEqual_(self)) return result;
-      const after = textOf(self);
-      if (after === null || !edit.before || after === edit.before || after.indexOf(EDIT_NOTE) >= 0) return result;
+      const same = edit.message.isEqual_(self), after = textOf(self);
+      if (edit.talk) { editLogged++; log("keep edited text: the edit is in, same message " + same + ", text " + describe(after) + (after !== null ? (after === edit.before ? ", NOT changed" : ", changed") : "")); }
+      if (!same || after === null || !edit.before || after === edit.before || after.indexOf(EDIT_NOTE) >= 0) return result;
       self.setValue_forKey_(after + EDIT_NOTE + edit.before, "text");
-      if (editLogged++ < 5) log("keep edited text: a message went from " + edit.before.length + " to " + after.length + " characters, the old text was added under it");
+      if (edit.talk) log("keep edited text: the old text was added under the new one");
     } catch (e) { once("keep edited text: " + e); }
     return result;
   });
