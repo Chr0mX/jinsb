@@ -209,6 +209,26 @@ function keepEditedText() {
     } catch (e) { once("keep edited text: " + e); }
     return result;
   });
+  // The 1.9 test showed the text already holds the NEW value when setEditStanzaID: runs (every probe read the same at the start and the
+  // end), so the old text has to be taken at the moment the text is written. The generated Core Data setter is hooked for that.
+  let writing = false, setTextLogged = 0;
+  one("setText:", (self, orig, value) => {
+    if (writing || !enabled("editkeep")) return orig();
+    let before = null, mine = false;
+    try { before = textOf(self); const f = self.valueForKey_("isFromMe"); mine = f === true || f === 1 || String(f) === "1"; } catch (e) { before = null; }
+    const result = orig();
+    try {
+      if (before && !mine) {
+        const after = textOf(self);
+        if (setTextLogged < 8) { setTextLogged++; log("keep edited text: the text was written, before " + describe(before) + ", after " + describe(after) + (after === before ? ", same" : ", CHANGED")); }
+        if (after !== null && after !== before && after.indexOf(EDIT_NOTE) < 0 && before.indexOf(EDIT_NOTE) < 0) {
+          writing = true;
+          try { self.setValue_forKey_(after + EDIT_NOTE + before, "text"); log("keep edited text: the old text was added under the new one (at the write)"); } finally { writing = false; }
+        }
+      }
+    } catch (e) { writing = false; once("keep edited text: " + e); }
+    return result;
+  });
   one("setShouldShowEditedIndicatorTransient:", (self, orig) => { const r = orig(); look(self, "indicator refreshed"); return r; });
   one("setHasPendingEdit:", (self, orig) => { const r = orig(); look(self, "flag set"); return r; });
   editHooks = a && b;
