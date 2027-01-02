@@ -138,6 +138,7 @@ function watch() {
       const key = m.kind + name + " " + m.selector;
       if (watched.has(key)) continue;
       if (watched.size >= MAX_WATCHED) { once("log the calls: the limit of " + MAX_WATCHED + " methods is reached"); return; }
+      if (/inContext:/.test(m.selector)) continue; // called on Core Data threads: hooking them ended the app in a test
       const label = m.kind + "[" + name + " " + m.selector + "]";
       watched.add(key); added.push(label); hits[key] = 0;
       hook((m.kind === "+" ? "+" : "") + name, m.selector, (self, orig) => {
@@ -159,6 +160,13 @@ function watch() {
 const EDIT_NOTE = "\n\n\u270E before the edit: ";
 let pendingEdit = null, editHooks = false, editLogged = 0, readError = "";
 const textOf = (message, key) => { try { const v = message.valueForKey_(key || "text"); return v === null || v === undefined ? "" : String(v); } catch (e) { readError = String(e); return null; } };
+const PROBE_KEYS = ["text", "textForSearchIndex", "a2uiFallbackTextForTextMessage", "richResponseContentText", "messageInfo", "revokedModel"];
+function probeText(message) {
+  const out = [];
+  for (const k of PROBE_KEYS) { const v = textOf(message, k); out.push(k + "=" + (v === null ? "n/a" : v.length + "c#" + v.length * 31 % 9973 + (v.length ? "/" + v.charCodeAt(0) + "," + v.charCodeAt(v.length - 1) : ""))); }
+  try { const c = message.textForCopying_(false); out.push("copy=" + (c === null || c === undefined ? "null" : String(c).length + "c")); } catch (e) { out.push("copy=err"); }
+  return out.join(" ");
+}
 const describe = s => s === null ? "not readable (" + readError + ")" : s.length + " chars";
 function keepEditedText() {
   if (editHooks || !enabled("editkeep")) return;
@@ -167,7 +175,7 @@ function keepEditedText() {
     if (enabled("editkeep")) {
       const before = textOf(self), search = textOf(self, "textForSearchIndex");
       pendingEdit = before === null ? null : { message: self, before, search: search, talk: editLogged < 6, looks: 0 };
-      if (editLogged < 6) log("keep edited text: an edit starts, text " + describe(before) + ", search text " + describe(search));
+      if (editLogged < 6) log("keep edited text: an edit starts, text " + describe(before) + ", search text " + describe(search) + " | probe " + probeText(self));
     }
     return orig();
   });
@@ -196,7 +204,7 @@ function keepEditedText() {
     if (!edit || !enabled("editkeep")) return result;
     try {
       const after = textOf(self), search = textOf(self, "textForSearchIndex");
-      if (edit.talk) { editLogged++; log("keep edited text: the edit is in, same message " + edit.message.isEqual_(self) + ", text " + describe(after) + (after !== null ? (after === edit.before ? ", NOT changed" : ", changed") : "") + ", search text " + describe(search) + (search === edit.search ? ", NOT changed" : ", changed")); }
+      if (edit.talk) { editLogged++; log("keep edited text: the edit is in, same message " + edit.message.isEqual_(self) + ", text " + describe(after) + (after !== null ? (after === edit.before ? ", NOT changed" : ", changed") : "") + ", search text " + describe(search) + (search === edit.search ? ", NOT changed" : ", changed") + " | probe " + probeText(self)); }
       if (!keep(self, edit, after, "at the end of the edit")) { edit.looks = 0; late = edit; }
     } catch (e) { once("keep edited text: " + e); }
     return result;
