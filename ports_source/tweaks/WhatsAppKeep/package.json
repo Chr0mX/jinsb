@@ -1,7 +1,7 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.4",
+  "version": "1.5",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
@@ -67,13 +67,13 @@
     },
     {
       "key": "trace",
-      "title": "Log the calls: hook the revoke and edit methods of those classes to see which run",
+      "title": "Log the calls: hook the revoke and edit methods of those classes and number their calls",
       "kind": "switch",
       "default": false
     },
     {
       "kind": "note",
-      "title": "Log the calls: delete and edit a message from another phone, then read the \"first call of\" and \"is also called on other threads\" lines in the Log tab. The hooks stay until WhatsApp is closed. Doing nothing on a handler can leave WhatsApp out of step with the server: keep the fields empty if chats misbehave."
+      "title": "Log the calls: delete or edit a message from another phone while jinsb stays open on the screen, then read the \"call N:\" lines in the Log tab (first calls of each method, in order). The hooks stay until WhatsApp is closed. Doing nothing on a handler can leave WhatsApp out of step with the server: keep the fields empty if chats misbehave."
     }
   ]
 }

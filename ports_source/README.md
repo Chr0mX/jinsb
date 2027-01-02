@@ -101,6 +101,13 @@ calls": hooks that only pass the call on for the void methods with arguments tha
 classes. The engine then writes "first call of ..." (main thread) or "is also called on other threads" the first time each
 runs: delete and edit a message from another phone and read the order in the Log tab.
 
+1.5: "Log the calls" now also takes the setters and the methods that return a value (not the getters: names that begin with
+is, has, can, should, current ...) and numbers the first three calls of each as `call N: -[Class selector]`, so the order in
+which an edit goes through WhatsApp can be read. In the log of a test edit no edit method fired at all: either it arrived
+while jinsb was not answering (the "[HOOK] the app had opened the gate" lines: keep jinsb open on the screen while testing),
+or it goes through a class that is not in "Classes to look at", or through a method that is called off the main thread and
+so only shows as "is also called on other threads".
+
 It does not mark kept messages as deleted, and it does nothing about one-time (view once) photos: the sender chose that they
 can be seen once and not kept, and this package leaves that choice alone. Turning a handler off can leave WhatsApp's own
 state out of step with the server: try it on a chat that matters little.

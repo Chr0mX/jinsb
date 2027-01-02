@@ -115,10 +115,15 @@ function discover() {
 
 // ---------------- watching which methods run ----------------
 // Hooks, that only pass the call on, for the methods of the probed classes whose names mention revoking or editing (and the
-// extra words) and that return nothing but take arguments: the handlers, not the getters. The engine writes a line the first
-// time each one runs ("first call of ..." on the main thread, "is also called on other threads" elsewhere): delete and edit a
-// message from another phone and read the order. A method with more than six arguments cannot be hooked; the engine says so.
-const watched = new Set(), MAX_WATCHED = 40;
+// extra words): the handlers and their setters, not the getters (names that begin with is, has, can, should, current ...).
+// Each of them writes "call N: -[Class selector]" for its first three calls, N counting over all of them, so that the order
+// in which an edit or a delete goes through WhatsApp can be read from the Log tab; the engine also writes "first call of ..."
+// (main thread) or "is also called on other threads". Only calls on the app's main thread reach the script. A method with
+// more than six arguments cannot be hooked; the engine says so. Keep jinsb open on the screen while you try it: when jinsb
+// stops answering for a while, the app opens the gate (a "[HOOK] the app had opened the gate" line) and nothing is seen.
+const watched = new Set(), MAX_WATCHED = 80, hits = {};
+let sequence = 0;
+const GETTER_LIKE = /^(is|has|can|should|current|contains|logging|resolved|was|will)[A-Z]/;
 function watch() {
   if (!enabled("trace")) return;
   const words = ["revok", "edit"].concat(extraWords()), taken = new Set(Object.values(current).map(x => x.selector)), added = [];
@@ -126,14 +131,18 @@ function watch() {
     const c = cls(name);
     if (!c) { once("log the calls: the app has no class " + name); continue; }
     const description = c._shortMethodDescription(), size = sizeOf(description);
-    for (const word of words) for (const line of linesContaining(description, size, word, 80, 1500)) {
+    for (const word of words) for (const line of linesContaining(description, size, word, 120, 1500)) {
       const m = parseMethod(line);
-      if (!m || m.ret !== "void" || !m.selector.includes(":") || /^set[A-Z]/.test(m.selector) || taken.has(m.selector)) continue;
+      if (!m || !(m.ret === "void" || m.selector.includes(":")) || GETTER_LIKE.test(m.selector) || taken.has(m.selector)) continue;
       const key = m.kind + name + " " + m.selector;
       if (watched.has(key)) continue;
       if (watched.size >= MAX_WATCHED) { once("log the calls: the limit of " + MAX_WATCHED + " methods is reached"); return; }
-      watched.add(key); added.push(m.kind + "[" + name + " " + m.selector + "]");
-      hook((m.kind === "+" ? "+" : "") + name, m.selector, (self, orig) => orig());
+      const label = m.kind + "[" + name + " " + m.selector + "]";
+      watched.add(key); added.push(label); hits[key] = 0;
+      hook((m.kind === "+" ? "+" : "") + name, m.selector, (self, orig) => {
+        if (hits[key] < 3) { hits[key]++; log("call " + (++sequence) + ": " + label); }
+        return orig();
+      });
     }
   }
   if (added.length) log("log the calls: " + added.length + " methods now pass their calls through the script: " + added.join(" | "));
