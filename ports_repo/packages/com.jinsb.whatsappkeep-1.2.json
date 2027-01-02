@@ -1,0 +1,68 @@
+{
+ "id": "com.jinsb.whatsappkeep",
+ "name": "WhatsApp Keep",
+ "version": "1.2",
+ "author": "jinsb ports",
+ "description": "Keeps messages the sender deleted or edited, with their photos and videos. The two methods to switch off are set in the settings.",
+ "section": "Apps",
+ "app": "net.whatsapp.WhatsApp",
+ "prefs": [
+  {
+   "key": "keepdeleted",
+   "title": "Keep messages the sender deleted",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "keepedited",
+   "title": "Keep the original of edited messages",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "The two methods below are not known yet: until both fields of a pair are filled in, that part does nothing. Turn on \"Find the methods\", inject, and read the Log tab."
+  },
+  {
+   "key": "revokeClass",
+   "title": "Delete for everyone: class (\"+Name\" for a class method)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "revokeSelector",
+   "title": "Delete for everyone: selector, with its colons",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "editClass",
+   "title": "Edit: class",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "editSelector",
+   "title": "Edit: selector, with its colons",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "discover",
+   "title": "Find the methods (writes candidates to the log)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "probes",
+   "title": "Classes to look at (comma-separated; these default names are guesses, not confirmed)",
+   "kind": "text",
+   "default": "WAMessage,WAChatStorage,WAChatSession,WAMediaItem,WAMessageInfo"
+  },
+  {
+   "kind": "note",
+   "title": "Doing nothing on the delete or edit handler can leave WhatsApp's own state out of step with the server; keep the fields empty if chats misbehave."
+  }
+ ],
+ "script": "// WhatsApp Keep for jinsb - runs in the WhatsApp app (\"app\" in package.json).\n// Keeps what the sender deleted or edited: the method that applies a \"delete for everyone\" and the one that applies an edit\n// are turned into methods that do nothing, so the message, its text and its photos and videos stay as they were.\n//\n// The class and selector of those two methods are NOT known to this script: WhatsApp's own names change with its versions and\n// none came with the request. They are set in the tweak's settings (no rebuild needed). Until a pair is set, that part does\n// nothing and the log says so. \"Find the methods\" writes the candidates to the log; the recipe is in ports_source/README.md.\n// always() works on every thread and costs nothing.\n\nconst text = key => String(pref(key) || \"\").trim();\nconst enabled = key => !!pref(key);\nconst said = new Set();\nfunction once(line) { if (!said.has(line)) { said.add(line); log(line); } }\n\n// ---------------- the two methods that are turned off ----------------\nconst PARTS = [[\"keepdeleted\", \"revoke\", \"deleted messages\"], [\"keepedited\", \"edit\", \"edited messages\"]];\nconst current = {};                              // part -> { at: \"Class selector\", turn }\nfunction apply() {\n  for (const [switchKey, part, what] of PARTS) {\n    const cls_ = text(part + \"Class\"), sel = text(part + \"Selector\"), at = cls_ + \" \" + sel;\n    const want = enabled(switchKey) && !!cls_ && !!sel;\n    const have = current[part];\n    if (have && have.at !== at) { have.turn(false); delete current[part]; }         // another method was chosen: the old one is given back\n    if (current[part]) current[part].turn(want);\n    else if (want) {\n      current[part] = { at, turn: always(cls_, sel, 0) };                              // \"+Class\" for a class method; a method that does not exist is reported by always()\n      log(\"keeping \" + what + \": \" + (cls_.startsWith(\"+\") ? \"+\" : \"-\") + \"[\" + cls_.replace(/^[+-]/, \"\") + \" \" + sel + \"] does nothing now\");\n    } else if (enabled(switchKey)) once(\"keeping \" + what + \": not set yet - fill in \" + part + \"Class and \" + part + \"Selector in the settings\");\n  }\n}\n\n// ---------------- finding them ----------------\n// For each class named in the settings: the lines of its description that mention deleting, revoking, recalling, removing\n// or editing. The description of a big class is longer than a script can take over as text (it stays a reference in the app),\n// so it is searched inside the app: one regular expression takes out every other line, and only what is left comes back.\n// Every step writes a line, so that silence in the log means the script is not running at all.\nconst WORDS = \"revok|delet|recall|remov|edit\";\nfunction matchingLines(description) {\n  if (typeof description === \"string\") return { size: description.length, lines: description.split(\"\\n\").filter(l => new RegExp(WORDS, \"i\").test(l)) };\n  const size = Number(description.length());\n  const rx = cls(\"NSRegularExpression\").regularExpressionWithPattern_options_error_(\"^(?!.*(?:\" + WORDS + \")).*(?:\\\\n|$)\", 1 | 16, null);   // case blind, ^ and $ per line\n  let kept = rx.stringByReplacingMatchesInString_options_range_withTemplate_(description, 0, [0, size], \"\");\n  if (typeof kept !== \"string\") kept = kept.substringToIndex_(Math.min(Number(kept.length()), 8000));            // still too big to copy: only the start\n  return { size, lines: kept.split(\"\\n\") };\n}\nfunction discover() {\n  if (!enabled(\"discover\")) return log(\"find the methods: off (turn it on in the settings)\");\n  const names = text(\"probes\").split(\",\").map(s => s.trim()).filter(s => s);\n  if (!names.length) return log(\"find the methods: on, but \\\"Classes to look at\\\" is empty\");\n  log(\"find the methods: looking at \" + names.length + \" classes: \" + names.join(\", \"));\n  for (const name of names) {\n    let c = null;\n    try { c = cls(name); } catch (e) { c = null; }\n    if (!c) { log(\"find the methods: the app has no class \" + name); continue; }\n    try {\n      const started = Date.now(), found = matchingLines(c._shortMethodDescription());\n      const lines = found.lines.map(l => l.trim()).filter(l => l).slice(0, 40).map(l => l.slice(0, 200));\n      log(\"find the methods: \" + name + \" (description of \" + found.size + \" characters, \" + lines.length + (lines.length === 40 ? \"+\" : \"\") + \" lines, \" +\n        (Date.now() - started) + \" ms) - \" + (lines.length ? lines.join(\" | \") : \"nothing about deleting or editing\"));\n    } catch (e) { log(\"find the methods: \" + name + \": \" + e); }\n  }\n  log(\"find the methods: done\");\n}\n\nlog(\"status: deleted messages \" + (enabled(\"keepdeleted\") ? (text(\"revokeClass\") && text(\"revokeSelector\") ? \"handler set\" : \"handler not set\") : \"off\") +\n  \", edited messages \" + (enabled(\"keepedited\") ? (text(\"editClass\") && text(\"editSelector\") ? \"handler set\" : \"handler not set\") : \"off\"));\napply();\ndiscover();\nonPrefs(() => { apply(); discover(); });\nonSwitch(state => { for (const part in current) current[part].turn(state && enabled(part === \"revoke\" ? \"keepdeleted\" : \"keepedited\")); });\nlog(\"WhatsApp Keep on iOS \" + device.system + \" ready\");\n"
+}

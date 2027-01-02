@@ -30,32 +30,40 @@ function apply() {
 }
 
 // ---------------- finding them ----------------
-// Lists, for each class named in the settings, the lines of its description that mention deleting, revoking, recalling,
-// removing or editing. The description of a big class is longer than a script can take over as text (it arrives as a
-// reference, and turning that into a script string ended in "Maximum call stack size exceeded" in the first version), so
-// such a description is searched inside the app and only the matching lines come back.
+// For each class named in the settings: the lines of its description that mention deleting, revoking, recalling, removing
+// or editing. The description of a big class is longer than a script can take over as text (it stays a reference in the app),
+// so it is searched inside the app: one regular expression takes out every other line, and only what is left comes back.
+// Every step writes a line, so that silence in the log means the script is not running at all.
 const WORDS = "revok|delet|recall|remov|edit";
-function matching(description, limit) {
-  if (typeof description === "string") return description.split("\n").filter(l => new RegExp(WORDS, "i").test(l)).slice(0, limit);
-  const rx = cls("NSRegularExpression").regularExpressionWithPattern_options_error_("^.*(" + WORDS + ").*$", 1 | 16, null);    // case blind, ^ and $ per line
-  const found = rx.matchesInString_options_range_(description, 0, [0, description.length()]);
-  return Array.from({ length: Math.min(limit, found.length) }, (_, i) => String(description.substringWithRange_(found[i].range())));
+function matchingLines(description) {
+  if (typeof description === "string") return { size: description.length, lines: description.split("\n").filter(l => new RegExp(WORDS, "i").test(l)) };
+  const size = Number(description.length());
+  const rx = cls("NSRegularExpression").regularExpressionWithPattern_options_error_("^(?!.*(?:" + WORDS + ")).*(?:\\n|$)", 1 | 16, null);   // case blind, ^ and $ per line
+  let kept = rx.stringByReplacingMatchesInString_options_range_withTemplate_(description, 0, [0, size], "");
+  if (typeof kept !== "string") kept = kept.substringToIndex_(Math.min(Number(kept.length()), 8000));            // still too big to copy: only the start
+  return { size, lines: kept.split("\n") };
 }
 function discover() {
-  if (!enabled("discover")) return;
+  if (!enabled("discover")) return log("find the methods: off (turn it on in the settings)");
   const names = text("probes").split(",").map(s => s.trim()).filter(s => s);
-  if (!names.length) return once("find the methods: name some classes in the settings (\"Classes to look at\")");
+  if (!names.length) return log("find the methods: on, but \"Classes to look at\" is empty");
+  log("find the methods: looking at " + names.length + " classes: " + names.join(", "));
   for (const name of names) {
     let c = null;
     try { c = cls(name); } catch (e) { c = null; }
-    if (!c) { once("find the methods: the app has no class " + name); continue; }
+    if (!c) { log("find the methods: the app has no class " + name); continue; }
     try {
-      const lines = matching(c._shortMethodDescription(), 40).map(l => l.trim().slice(0, 200));
-      log("find the methods: " + name + " (" + lines.length + (lines.length === 40 ? "+" : "") + ") - " + (lines.length ? lines.join(" | ") : "nothing about deleting or editing"));
-    } catch (e) { once("find the methods: " + name + ": " + e); }
+      const started = Date.now(), found = matchingLines(c._shortMethodDescription());
+      const lines = found.lines.map(l => l.trim()).filter(l => l).slice(0, 40).map(l => l.slice(0, 200));
+      log("find the methods: " + name + " (description of " + found.size + " characters, " + lines.length + (lines.length === 40 ? "+" : "") + " lines, " +
+        (Date.now() - started) + " ms) - " + (lines.length ? lines.join(" | ") : "nothing about deleting or editing"));
+    } catch (e) { log("find the methods: " + name + ": " + e); }
   }
+  log("find the methods: done");
 }
 
+log("status: deleted messages " + (enabled("keepdeleted") ? (text("revokeClass") && text("revokeSelector") ? "handler set" : "handler not set") : "off") +
+  ", edited messages " + (enabled("keepedited") ? (text("editClass") && text("editSelector") ? "handler set" : "handler not set") : "off"));
 apply();
 discover();
 onPrefs(() => { apply(); discover(); });

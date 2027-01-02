@@ -87,8 +87,10 @@ To find them:
 
 1. In the settings turn on "Find the methods", and in "Classes to look at" list classes you suspect. The default names are
    guesses only. Inject, open the Log tab: for every class that exists the log lists the lines of its description about deleting, revoking,
-   recalling, removing or editing (properties too), or says the class does not exist. 1.1 fixes a "Maximum call stack size
-   exceeded" that 1.0 gave for big classes such as `WAMessage` and `WAChatStorage`.
+   recalling, removing or editing (properties too), or says the class does not exist. 1.1 fixed a "Maximum call stack size
+   exceeded" that 1.0 gave for big classes such as `WAMessage` and `WAChatStorage`; 1.2 searches such a description in one step
+   and writes a line for every stage (a status line at the start, "looking at", one per class, "done"), so an empty log means
+   the script is not running.
 2. To look wider, launch jinsb with `inject cmd`, write `enter net.whatsapp.WhatsApp` and then `app cls("Name")._shortMethodDescription()`
    into `Documents/rl_cmd.txt` (see `source_template/README.md`). The class that handles the incoming "revoke" message of a
    chat is the one to look for; delete a message on the other phone while `apphooks` is on to see which hooks fire.
