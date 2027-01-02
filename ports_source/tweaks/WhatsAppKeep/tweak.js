@@ -166,24 +166,43 @@ function keepEditedText() {
   const a = one("setEditStanzaID:withTimestamp:", (self, orig) => {
     if (enabled("editkeep")) {
       const before = textOf(self), search = textOf(self, "textForSearchIndex");
-      pendingEdit = before === null ? null : { message: self, before, talk: editLogged < 6 };
+      pendingEdit = before === null ? null : { message: self, before, search: search, talk: editLogged < 6, looks: 0 };
       if (editLogged < 6) log("keep edited text: an edit starts, text " + describe(before) + ", search text " + describe(search));
     }
     return orig();
   });
+  // Where the new text shows up is not known: the first device test showed "text" unchanged when the edit finished.
+  // So the message is kept and looked at again on later calls (the edit indicator refreshing, the flag going back).
+  let late = null;
+  const keep = (self, edit, after, why) => {
+    if (!edit.message.isEqual_(self) || after === null || !edit.before || after === edit.before || after.indexOf(EDIT_NOTE) >= 0) return false;
+    self.setValue_forKey_(after + EDIT_NOTE + edit.before, "text");
+    log("keep edited text: " + why + ": the old text was added under the new one");
+    return true;
+  };
+  const look = (self, name) => {
+    const edit = late; if (!edit || !enabled("editkeep")) return;
+    try {
+      if (!edit.message.isEqual_(self)) return;
+      const after = textOf(self), search = textOf(self, "textForSearchIndex");
+      if (edit.looks++ < 8) log("keep edited text: " + name + ", text " + describe(after) + (after === edit.before ? " same" : " CHANGED") + ", search text " + describe(search) + (search === edit.search ? " same" : " CHANGED"));
+      if (keep(self, edit, after, name)) late = null;
+      else if (edit.looks > 8) late = null;
+    } catch (e) { once("keep edited text: " + e); }
+  };
   const b = one("removePendingEdit", (self, orig) => {
     const result = orig();
     const edit = pendingEdit; pendingEdit = null;
     if (!edit || !enabled("editkeep")) return result;
     try {
-      const same = edit.message.isEqual_(self), after = textOf(self);
-      if (edit.talk) { editLogged++; log("keep edited text: the edit is in, same message " + same + ", text " + describe(after) + (after !== null ? (after === edit.before ? ", NOT changed" : ", changed") : "")); }
-      if (!same || after === null || !edit.before || after === edit.before || after.indexOf(EDIT_NOTE) >= 0) return result;
-      self.setValue_forKey_(after + EDIT_NOTE + edit.before, "text");
-      if (edit.talk) log("keep edited text: the old text was added under the new one");
+      const after = textOf(self), search = textOf(self, "textForSearchIndex");
+      if (edit.talk) { editLogged++; log("keep edited text: the edit is in, same message " + edit.message.isEqual_(self) + ", text " + describe(after) + (after !== null ? (after === edit.before ? ", NOT changed" : ", changed") : "") + ", search text " + describe(search) + (search === edit.search ? ", NOT changed" : ", changed")); }
+      if (!keep(self, edit, after, "at the end of the edit")) { edit.looks = 0; late = edit; }
     } catch (e) { once("keep edited text: " + e); }
     return result;
   });
+  one("setShouldShowEditedIndicatorTransient:", (self, orig) => { const r = orig(); look(self, "indicator refreshed"); return r; });
+  one("setHasPendingEdit:", (self, orig) => { const r = orig(); look(self, "flag set"); return r; });
   editHooks = a && b;
   log("keep edited text: " + (editHooks ? "watching -[WAMessage setEditStanzaID:withTimestamp:] and -[WAMessage removePendingEdit]" : "could not be set up, see above"));
 }

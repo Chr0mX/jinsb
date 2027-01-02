@@ -101,6 +101,8 @@ calls": hooks that only pass the call on for the void methods with arguments tha
 classes. The engine then writes "first call of ..." (main thread) or "is also called on other threads" the first time each
 runs: delete and edit a message from another phone and read the order in the Log tab.
 
+1.8: the first clean device test of 1.7 showed that when an edit from another phone finishes (`removePendingEdit`), the message's `text` and `textForSearchIndex` still hold the old text (`NOT changed`), so the new text is stored or applied somewhere else or later. The keeper now keeps that message and looks again on the next `setShouldShowEditedIndicatorTransient:` and `setHasPendingEdit:` calls (up to 8 looks, each one logged with `CHANGED` or `same`); if `text` has changed by then it adds the old text under it.
+
 1.7: the edit keeper now writes a line for every step (`keep edited text: an edit starts, text N chars, search text N chars`, `the edit is in, same message true, text N chars, changed | NOT changed`, and why a text is not readable), because in the first device test of 1.6 nothing was written and it could not be told why. "Log the calls" no longer wraps the keeper's two methods or jinsb's renamed originals (`rl_orig_...`).
 
 1.6: edits. The log of an edit from another phone (iOS 27.0.1) shows the order on the edited message: `setEditStanzaID:withTimestamp:`,
