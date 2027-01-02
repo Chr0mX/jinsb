@@ -1,7 +1,7 @@
 {
   "id": "com.jinsb.whatsappkeep",
   "name": "WhatsApp Keep",
-  "version": "1.3",
+  "version": "1.4",
   "author": "jinsb ports",
   "section": "Apps",
   "app": "net.whatsapp.WhatsApp",
@@ -21,19 +21,19 @@
     },
     {
       "kind": "note",
-      "title": "The two methods below are not known yet: until both fields of a pair are filled in, that part does nothing. Turn on \"Find the methods\", inject, and read the Log tab."
+      "title": "Delete: WAChatStorage internalRevokeMessages: was read from WhatsApp's own method list (iOS 27.0.1), but it is not proven to be the right one, and it may also stop your own \"delete for everyone\" from showing on your side. Edit: not set yet, see \"Log the calls\". A selector may be typed in full or by its first words."
     },
     {
       "key": "revokeClass",
       "title": "Delete for everyone: class (\"+Name\" for a class method)",
       "kind": "text",
-      "default": ""
+      "default": "WAChatStorage"
     },
     {
       "key": "revokeSelector",
-      "title": "Delete for everyone: selector, with its colons",
+      "title": "Delete for everyone: selector",
       "kind": "text",
-      "default": ""
+      "default": "internalRevokeMessages:"
     },
     {
       "key": "editClass",
@@ -43,7 +43,7 @@
     },
     {
       "key": "editSelector",
-      "title": "Edit: selector, with its colons",
+      "title": "Edit: selector",
       "kind": "text",
       "default": ""
     },
@@ -55,13 +55,25 @@
     },
     {
       "key": "probes",
-      "title": "Classes to look at (comma-separated; these default names are guesses, not confirmed)",
+      "title": "Classes to look at (comma-separated)",
       "kind": "text",
-      "default": "WAMessage,WAChatStorage,WAChatSession,WAMediaItem,WAMessageInfo"
+      "default": "WAMessage,WAChatStorage,WAChatSession"
+    },
+    {
+      "key": "extraWords",
+      "title": "More words to look for (comma-separated, e.g. fromme)",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "key": "trace",
+      "title": "Log the calls: hook the revoke and edit methods of those classes to see which run",
+      "kind": "switch",
+      "default": false
     },
     {
       "kind": "note",
-      "title": "Doing nothing on the delete or edit handler can leave WhatsApp's own state out of step with the server; keep the fields empty if chats misbehave."
+      "title": "Log the calls: delete and edit a message from another phone, then read the \"first call of\" and \"is also called on other threads\" lines in the Log tab. The hooks stay until WhatsApp is closed. Doing nothing on a handler can leave WhatsApp out of step with the server: keep the fields empty if chats misbehave."
     }
   ]
 }

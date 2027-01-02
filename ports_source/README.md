@@ -79,26 +79,28 @@ no longer dump an object's ivars (upstream reads an ivar named `status`): that c
 ## WhatsApp Keep
 
 Keeps messages the sender deleted or edited, with their photos and videos, by turning WhatsApp's own "apply a delete for
-everyone" and "apply an edit" methods into methods that do nothing (`always()`). Not tried on a device.
+everyone" and "apply an edit" methods into methods that do nothing (`always()`). Not tried on a device to the point of
+seeing a message kept.
 
-**The two method names are not in this package.** None came with the request and WhatsApp's names change between its
-versions, so the settings hold a class and a selector for each, and a part with an empty pair does nothing (the log says so).
-To find them:
+Which methods those are, is settled from WhatsApp's own method lists (jinsb's `_shortMethodDescription`, read on a 16 Pro, iOS
+27.0.1), not guessed:
 
-1. In the settings turn on "Find the methods", and in "Classes to look at" list classes you suspect. The default names are
-   guesses only. Inject, open the Log tab: for every class that exists the log lists the lines of its description about deleting, revoking,
-   recalling, removing or editing (properties too), or says the class does not exist. 1.1 fixed a "Maximum call stack size
-   exceeded" that 1.0 gave for big classes such as `WAMessage` and `WAChatStorage`; 1.2 wrote a line for every stage (a status line at the start,
-   "looking at", one per class, "done"), so an empty log means the script is not running. 1.2's regular expression found no
-   line in two descriptions of 231256 and 148307 characters, which looked wrong for classes of that size; 1.3 therefore logs what
-   a description begins with and, for each of the words revoke, delete, recall, remove and edit, the lines that contain it
-   (plain string searches inside the app), or "not found".
-2. To look wider, launch jinsb with `inject cmd`, write `enter net.whatsapp.WhatsApp` and then `app cls("Name")._shortMethodDescription()`
-   into `Documents/rl_cmd.txt` (see `source_template/README.md`). The class that handles the incoming "revoke" message of a
-   chat is the one to look for; delete a message on the other phone while `apphooks` is on to see which hooks fire.
-3. Type the class (`+Name` for a class method) and the selector with its colons into the settings. A wrong pair does
-   nothing or is reported; a right one keeps the message. Check with a chat that matters little first: turning a handler off
-   can leave WhatsApp's own state out of step with the server.
+- **Delete:** `WAChatStorage internalRevokeMessages:triggeredByMessageWithID:onDate:outgoing:revokedByAdminUserJID:botPluginMessagesToDelete:skipExtraRevokeCommitTr...`
+  is the method that applies a revoke to messages. It is the default (typed as its first words, `internalRevokeMessages:`;
+  the tweak completes the selector from the class's description, which the log had cut off). Not proven to be the one that
+  runs for an incoming revoke, and its `outgoing:` flag means it probably also runs for your own "delete for everyone",
+  which then no longer disappears on your side. It has too many arguments to be watched with a hook, so it can only be
+  turned off, not checked.
+- **Edit:** not chosen. Candidates from the same list: `WAChatStorage attachMessageEdit:stanzaID:creationDate:hasExistingChatSessionTransaction:targetMessage:`
+  and the `targetMessageForIncomingEditsWithIDs:...` family. Use "Log the calls" to see which run.
+
+Settings (no rebuild needed): the class and selector of each pair (a selector may be typed in full or by its first words; `+Name`
+for a class method), "Find the methods" (for each class in "Classes to look at": how its description begins and, for
+revoke, delete, recall, remove, edit and your own "More words", the lines with the word, methods by selector), and "Log the
+calls": hooks that only pass the call on for the void methods with arguments that mention revoking or editing, in those
+classes. The engine then writes "first call of ..." (main thread) or "is also called on other threads" the first time each
+runs: delete and edit a message from another phone and read the order in the Log tab.
 
 It does not mark kept messages as deleted, and it does nothing about one-time (view once) photos: the sender chose that they
-can be seen once and not kept, and this package leaves that choice alone.
+can be seen once and not kept, and this package leaves that choice alone. Turning a handler off can leave WhatsApp's own
+state out of step with the server: try it on a chat that matters little.

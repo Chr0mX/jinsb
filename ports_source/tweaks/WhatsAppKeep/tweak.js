@@ -2,9 +2,11 @@
 // Keeps what the sender deleted or edited: the method that applies a "delete for everyone" and the one that applies an edit
 // are turned into methods that do nothing, so the message, its text and its photos and videos stay as they were.
 //
-// The class and selector of those two methods are NOT known to this script: WhatsApp's own names change with its versions and
-// none came with the request. They are set in the tweak's settings (no rebuild needed). Until a pair is set, that part does
-// nothing and the log says so. "Find the methods" writes the candidates to the log; the recipe is in ports_source/README.md.
+// Which methods those are is not certain. The class and selector of each are settings. The delete pair comes from the method
+// list that 1.3 printed on a real WhatsApp (iOS 27.0.1): WAChatStorage internalRevokeMessages:... - it takes a flag "outgoing:",
+// and nothing shows yet that it is only used for messages from others, so it is expected to stop your own "delete for
+// everyone" from disappearing on your side too. The edit pair is empty: "Log the calls" (below) shows which methods run when
+// an edit arrives. Nothing here has been seen working on a device.
 // always() works on every thread and costs nothing.
 
 const text = key => String(pref(key) || "").trim();
@@ -12,64 +14,97 @@ const enabled = key => !!pref(key);
 const said = new Set();
 function once(line) { if (!said.has(line)) { said.add(line); log(line); } }
 
+// ---------------- reading the description of a class ----------------
+// The description of a big class is longer than a script can take over as text (it stays a reference in the app), so it is
+// searched there with plain string searches.
+const WORD_LIST = ["revok", "delet", "recall", "remov", "edit"];
+const PER_WORD = 40;
+const extraWords = () => text("extraWords").split(",").map(s => s.trim().toLowerCase()).filter(s => s);
+const sizeOf = description => typeof description === "string" ? description.length : Number(description.length());
+function linesContaining(description, size, word, limit, cap) {      // up to `limit` lines (cut at `cap` characters) that contain the word, case blind
+  const lines = [], low = word.toLowerCase();
+  if (typeof description === "string") {
+    for (const l of description.split("\n")) if (l.toLowerCase().includes(low)) { lines.push(l.slice(0, cap)); if (lines.length >= limit) break; }
+    return lines;
+  }
+  for (let from = 0; from < size && lines.length < limit; ) {
+    const hit = description.rangeOfString_options_range_(low, 1, [from, size - from]);                // 1: ignore case
+    if (!hit || hit[0] >= size) break;                                                                  // not found: NSNotFound is far above any length
+    const before = description.rangeOfString_options_range_("\n", 4, [0, hit[0]]);                      // 4: backwards
+    const start = before[0] >= size ? 0 : before[0] + 1;
+    const after = description.rangeOfString_options_range_("\n", 0, [hit[0], size - hit[0]]);
+    const end = after[0] >= size ? size : after[0];
+    lines.push(String(description.substringWithRange_([start, Math.max(1, Math.min(end - start, cap))])));
+    from = Math.max(end + 1, hit[0] + 1);
+  }
+  return lines;
+}
+// "- (void) name:(id)arg1 other:(BOOL)arg2; (0x10312ccf0)" -> { kind: "-", ret: "void", selector: "name:other:" }; a property gives null
+function parseMethod(line) {
+  const m = line.trim().replace(/\s*\(0x[0-9a-f]+\)\s*$/, "").replace(/;\s*$/, "").match(/^([-+])\s*\(([^)]*)\)\s*(.*)$/);
+  if (!m) return null;
+  const selector = m[3].replace(/\(([^()]|\([^()]*\))*\)\s*arg\d+/g, "").replace(/\s+/g, "");
+  return /^[A-Za-z_]\w*(:\w*)*$/.test(selector) ? { kind: m[1], ret: m[2].trim(), selector } : null;
+}
+const compact = line => {
+  const m = parseMethod(line);
+  return m ? m.kind + " (" + m.ret + ") " + m.selector : line.trim().replace(/\s+/g, " ").replace(/\s*\(@(synthesize|dynamic)[^)]*\)\s*$/, "").slice(0, 160);
+};
+const split = spec => spec.startsWith("+") ? { meta: true, name: spec.slice(1) } : { meta: false, name: spec.replace(/^-/, "") };
+
+// The full selector for what was typed: the settings take the whole selector or only its first words ("internalRevokeMessages:"),
+// and the class's own description says how the rest goes.
+function resolveSelector(spec, given) {
+  const { meta, name } = split(spec), c = cls(name);
+  if (!c) return { selector: given, options: [], note: "the app has no class " + name };
+  const description = c._shortMethodDescription(), size = sizeOf(description), options = [];
+  for (const line of linesContaining(description, size, given.split(":")[0], 30, 1500)) {
+    const m = parseMethod(line);
+    if (m && m.kind === (meta ? "+" : "-") && m.selector.startsWith(given) && !options.includes(m.selector)) options.push(m.selector);
+  }
+  return { selector: options.includes(given) ? given : options[0] || given, options };
+}
+
 // ---------------- the two methods that are turned off ----------------
 const PARTS = [["keepdeleted", "revoke", "deleted messages"], ["keepedited", "edit", "edited messages"]];
-const current = {};                              // part -> { at: "Class selector", turn }
+const current = {};                              // part -> { at: "Class selector", selector, turn }
 function apply() {
   for (const [switchKey, part, what] of PARTS) {
-    const cls_ = text(part + "Class"), sel = text(part + "Selector"), at = cls_ + " " + sel;
-    const want = enabled(switchKey) && !!cls_ && !!sel;
+    const spec = text(part + "Class"), given = text(part + "Selector"), at = spec + " " + given;
+    const want = enabled(switchKey) && !!spec && !!given;
     const have = current[part];
     if (have && have.at !== at) { have.turn(false); delete current[part]; }         // another method was chosen: the old one is given back
     if (current[part]) current[part].turn(want);
     else if (want) {
-      current[part] = { at, turn: always(cls_, sel, 0) };                              // "+Class" for a class method; a method that does not exist is reported by always()
-      log("keeping " + what + ": " + (cls_.startsWith("+") ? "+" : "-") + "[" + cls_.replace(/^[+-]/, "") + " " + sel + "] does nothing now");
+      let found = { selector: given, options: [] };
+      try { found = resolveSelector(spec, given); } catch (e) { once("keeping " + what + ": the selector could not be completed (" + e + "), " + given + " is used as typed"); }
+      if (found.note) once("keeping " + what + ": " + found.note);
+      if (found.options.length > 1) once("keeping " + what + ": " + given + " matches " + found.options.length + " methods, the first is used: " + found.options.join(" | "));
+      current[part] = { at, selector: found.selector, turn: always(spec, found.selector, 0) };   // "+Class" for a class method; a method that does not exist is reported by always()
+      log("keeping " + what + ": " + (spec.startsWith("+") ? "+" : "-") + "[" + split(spec).name + " " + found.selector + "] does nothing now");
     } else if (enabled(switchKey)) once("keeping " + what + ": not set yet - fill in " + part + "Class and " + part + "Selector in the settings");
   }
 }
 
 // ---------------- finding them ----------------
-// For each class named in the settings: what its description looks like (its first characters) and, for each of the words
-// revoke, delete, recall, remove and edit, the lines that contain it. The description of a big class is longer than a script
-// can take over as text (it stays a reference in the app), so it is searched there with plain string searches, one word after
-// the other. Every step writes a line, so that silence in the log means the script is not running at all.
-const WORD_LIST = ["revok", "delet", "recall", "remov", "edit"];
-const PER_WORD = 12;
-function linesAround(description, size, word) {            // up to PER_WORD lines that contain the word (case blind)
-  const lines = [];
-  if (typeof description === "string") {
-    for (const l of description.split("\n")) if (l.toLowerCase().includes(word)) { lines.push(l); if (lines.length >= PER_WORD) break; }
-    return lines;
-  }
-  for (let from = 0; from < size && lines.length < PER_WORD; ) {
-    const hit = description.rangeOfString_options_range_(word, 1, [from, size - from]);              // 1: ignore case
-    if (!hit || hit[0] >= size) break;                      // not found: NSNotFound is far above any length
-    const before = description.rangeOfString_options_range_("\n", 4, [0, hit[0]]);                  // 4: backwards
-    const start = before[0] >= size ? 0 : before[0] + 1;
-    const after = description.rangeOfString_options_range_("\n", 0, [hit[0], size - hit[0]]);
-    const end = after[0] >= size ? size : after[0];
-    lines.push(String(description.substringWithRange_([start, Math.max(1, Math.min(end - start, 300))])));
-    from = Math.max(end + 1, hit[0] + 1);
-  }
-  return lines;
-}
+// For each class named in the settings: how its description begins and, for each word, the lines that contain it (methods by
+// selector only). Every step writes a line, so that silence in the log means the script is not running at all.
+const probeNames = () => text("probes").split(",").map(s => s.trim()).filter(s => s);
 function discover() {
   if (!enabled("discover")) return log("find the methods: off (turn it on in the settings)");
-  const names = text("probes").split(",").map(s => s.trim()).filter(s => s);
+  const names = probeNames(), words = WORD_LIST.concat(extraWords());
   if (!names.length) return log("find the methods: on, but \"Classes to look at\" is empty");
-  log("find the methods: looking at " + names.length + " classes: " + names.join(", "));
+  log("find the methods: looking at " + names.length + " classes: " + names.join(", ") + "; words: " + words.join(", "));
   for (const name of names) {
     let c = null;
     try { c = cls(name); } catch (e) { c = null; }
     if (!c) { log("find the methods: the app has no class " + name); continue; }
     try {
-      const started = Date.now(), description = c._shortMethodDescription();
-      const size = typeof description === "string" ? description.length : Number(description.length());
-      const head = typeof description === "string" ? description.slice(0, 300) : String(description.substringWithRange_([0, Math.min(300, size)]));
+      const started = Date.now(), description = c._shortMethodDescription(), size = sizeOf(description);
+      const head = typeof description === "string" ? description.slice(0, 200) : String(description.substringWithRange_([0, Math.min(200, size)]));
       log("find the methods: " + name + ": description of " + size + " characters, it begins: " + head.replace(/\s+/g, " "));
-      for (const word of WORD_LIST) {
-        const lines = linesAround(description, size, word).map(l => l.trim().replace(/\s+/g, " ").slice(0, 200));
+      for (const word of words) {
+        const lines = linesContaining(description, size, word, PER_WORD, 1500).map(compact);
         log("find the methods: " + name + ": \"" + word + "\" " + (lines.length ? "in " + lines.length + (lines.length >= PER_WORD ? "+" : "") + " lines - " + lines.join(" | ") : "not found"));
       }
       log("find the methods: " + name + ": " + (Date.now() - started) + " ms");
@@ -78,10 +113,40 @@ function discover() {
   log("find the methods: done");
 }
 
-log("status: deleted messages " + (enabled("keepdeleted") ? (text("revokeClass") && text("revokeSelector") ? "handler set" : "handler not set") : "off") +
-  ", edited messages " + (enabled("keepedited") ? (text("editClass") && text("editSelector") ? "handler set" : "handler not set") : "off"));
-apply();
-discover();
-onPrefs(() => { apply(); discover(); });
+// ---------------- watching which methods run ----------------
+// Hooks, that only pass the call on, for the methods of the probed classes whose names mention revoking or editing (and the
+// extra words) and that return nothing but take arguments: the handlers, not the getters. The engine writes a line the first
+// time each one runs ("first call of ..." on the main thread, "is also called on other threads" elsewhere): delete and edit a
+// message from another phone and read the order. A method with more than six arguments cannot be hooked; the engine says so.
+const watched = new Set(), MAX_WATCHED = 40;
+function watch() {
+  if (!enabled("trace")) return;
+  const words = ["revok", "edit"].concat(extraWords()), taken = new Set(Object.values(current).map(x => x.selector)), added = [];
+  for (const name of probeNames()) {
+    const c = cls(name);
+    if (!c) { once("log the calls: the app has no class " + name); continue; }
+    const description = c._shortMethodDescription(), size = sizeOf(description);
+    for (const word of words) for (const line of linesContaining(description, size, word, 80, 1500)) {
+      const m = parseMethod(line);
+      if (!m || m.ret !== "void" || !m.selector.includes(":") || /^set[A-Z]/.test(m.selector) || taken.has(m.selector)) continue;
+      const key = m.kind + name + " " + m.selector;
+      if (watched.has(key)) continue;
+      if (watched.size >= MAX_WATCHED) { once("log the calls: the limit of " + MAX_WATCHED + " methods is reached"); return; }
+      watched.add(key); added.push(m.kind + "[" + name + " " + m.selector + "]");
+      hook((m.kind === "+" ? "+" : "") + name, m.selector, (self, orig) => orig());
+    }
+  }
+  if (added.length) log("log the calls: " + added.length + " methods now pass their calls through the script: " + added.join(" | "));
+}
+
+function run() {
+  apply();
+  discover();
+  try { watch(); } catch (e) { log("log the calls: " + e); }
+}
+log("status: deleted messages " + (enabled("keepdeleted") ? (text("revokeClass") && text("revokeSelector") ? "on, " + text("revokeClass") + " " + text("revokeSelector") : "on, method not set") : "off") +
+  "; edited messages " + (enabled("keepedited") ? (text("editClass") && text("editSelector") ? "on, " + text("editClass") + " " + text("editSelector") : "on, method not set") : "off"));
+run();
+onPrefs(run);
 onSwitch(state => { for (const part in current) current[part].turn(state && enabled(part === "revoke" ? "keepdeleted" : "keepedited")); });
 log("WhatsApp Keep on iOS " + device.system + " ready");
